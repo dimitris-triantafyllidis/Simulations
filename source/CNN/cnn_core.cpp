@@ -1,9 +1,11 @@
 #include "cnn_core.hpp"
 
+#include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <random>
-#include <chrono>
-#include <algorithm>
+
+// clang-format off
 
 void normalize_input (
     const Array<float, 4> &input,
@@ -679,3 +681,5 @@ void gradient_descent_step_adam (
         x_updated.p_elements()[i] = x.p_elements()[i] - a * mt / (std::sqrt(vt) + epsilon);
     }
 }
+
+// clang-format on

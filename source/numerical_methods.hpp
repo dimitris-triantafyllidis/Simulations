@@ -5,6 +5,8 @@
 
 #include "Array.hpp"
 
+// clang-format off
+
 //******************************************************************************
 // Newton-Cotes numerical integration
 //******************************************************************************
@@ -529,5 +531,7 @@ void solve_linear_system_banded (
         x[i] = b[i] / A[i, l];
     }
 }
+
+// clang-format on
 
 #endif // NUMERICAL_METHODS_HPP

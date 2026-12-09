@@ -3,6 +3,8 @@
 #include <chrono>
 #include <fstream>
 
+// clang-format off
+
 Dataset::Dataset()
 {
     m_prng = std::mt19937(std::chrono::system_clock::now().time_since_epoch().count());
@@ -318,3 +320,5 @@ void Dataset::get_batch (
         );
     }
 }
+
+// clang-format on

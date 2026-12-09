@@ -1,7 +1,7 @@
 #include <ctime>
 #include <fstream>
-#include <string>
 #include <random>
+#include <string>
 
 #include "Array.hpp"
 #include "cnn_core.hpp"
@@ -9,8 +9,4 @@
 
 constexpr auto g_batch_size = 100;
 
-int main()
-{
-
-    return 0;
-}
+int main() { return 0; }

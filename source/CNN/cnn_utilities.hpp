@@ -5,6 +5,8 @@
 
 #include <Array.hpp>
 
+// clang-format off
+
 class Dataset
 {
 
@@ -64,5 +66,7 @@ private:
     std::mt19937 m_prng;
 
 };
+
+// clang-format on
 
 #endif // CNN_UTILITIES_HPP

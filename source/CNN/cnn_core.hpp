@@ -3,8 +3,9 @@
 
 #include <Array.hpp>
 
-// Declarations
+// clang-format off
 
+// Declarations
 void normalize_input (
     const Array<float, 4> &input,
           Array<float, 4> &output
@@ -148,5 +149,7 @@ void gradient_descent_step_adam (
     Array<float, D> &v_updated,
     Array<float, D> &m_updated
 );
+
+// clang-format on
 
 #endif // CNN_CORE_HPP

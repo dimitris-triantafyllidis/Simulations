@@ -1,9 +1,9 @@
+#include <chrono>
 #include <cmath>
-#include <string>
+#include <format>
 #include <fstream>
 #include <print>
-#include <format>
-#include <chrono>
+#include <string>
 
 #include <complex>
 
@@ -11,6 +11,8 @@
 #include <Array.hpp>
 
 #include "../numerical_methods.hpp"
+
+// clang-format off
 
 //******************************************************************************
 // Examples of initial conditions one can try
@@ -448,3 +450,4 @@ int main()
     return 0;
 }
 
+// clang-format on

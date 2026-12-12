@@ -1,3 +1,5 @@
+// clang-format off
+
 #include <cstddef>
 #include <cmath>
 #include <tuple>
@@ -1043,3 +1045,5 @@ int main()
 
     return 0;
 }
+
+// clang-format on

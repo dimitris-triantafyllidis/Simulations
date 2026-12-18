@@ -15,7 +15,6 @@ Diagnostics:
       performance-*
     ]
     Remove: [
-      modernize-use-trailing-return-type,
       modernize-use-nodiscard,
       modernize-avoid-c-arrays,
       performance-enum-size

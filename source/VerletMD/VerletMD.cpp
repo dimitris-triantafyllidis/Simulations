@@ -162,7 +162,7 @@ auto compute_energy(const Vector3d& r1, const Vector3d& r2) -> double {
     }
 }
 
-std::tuple<Vector3d, double> compute_force(const Vector3d& r1, const Vector3d& r2) {
+auto compute_force(const Vector3d& r1, const Vector3d& r2) -> std::tuple<Vector3d, double> {
     Vector3d v21  = r1 - r2;
     double   dist = v21.length();
     if (dist <= lennard_jones_cutoff_distance) {
@@ -179,7 +179,7 @@ std::tuple<Vector3d, double> compute_force(const Vector3d& r1, const Vector3d& r
     }
 }
 
-std::tuple<Vector3d, double, double, double> compute_force_energy(const Vector3d& r1, const Vector3d& r2) {
+auto compute_force_energy(const Vector3d& r1, const Vector3d& r2) -> std::tuple<Vector3d, double, double, double> {
 
     Vector3d v21  = r1 - r2;
     double   dist = v21.length();
@@ -231,18 +231,18 @@ class DataProcessor {
     std::vector<std::vector<Vector3f>> r;
     std::vector<std::vector<Vector3f>> v;
 
-    double compute_temperature();
-    double compute_cv_per_particle();
-    double compute_potential_energy_per_particle();
-    double compute_kinetic_energy_per_particle();
-    double compute_pressure();
-    double compute_msd(const std::size_t& delta_snaps);
-    double compute_vacf(const std::size_t& delta_snaps);
+    auto compute_temperature() -> double;
+    auto compute_cv_per_particle() -> double;
+    auto compute_potential_energy_per_particle() -> double;
+    auto compute_kinetic_energy_per_particle() -> double;
+    auto compute_pressure() -> double;
+    auto compute_msd(const std::size_t& delta_snaps) -> double;
+    auto compute_vacf(const std::size_t& delta_snaps) -> double;
 
     void clear();
 };
 
-double DataProcessor::compute_temperature() {
+auto DataProcessor::compute_temperature() -> double {
     double avg = 0.0;
     for (const auto& t : temp) {
         avg += t;
@@ -250,7 +250,7 @@ double DataProcessor::compute_temperature() {
     return avg / temp.size();
 }
 
-double DataProcessor::compute_potential_energy_per_particle() {
+auto DataProcessor::compute_potential_energy_per_particle() -> double {
     double avg = 0.0;
     for (const auto& p : e_p) {
         avg += p;
@@ -258,7 +258,7 @@ double DataProcessor::compute_potential_energy_per_particle() {
     return avg / (e_p.size() * n);
 }
 
-double DataProcessor::compute_kinetic_energy_per_particle() {
+auto DataProcessor::compute_kinetic_energy_per_particle() -> double {
     double avg = 0.0;
     for (const auto& k : e_k) {
         avg += k;
@@ -266,7 +266,7 @@ double DataProcessor::compute_kinetic_energy_per_particle() {
     return avg / (e_k.size() * n);
 }
 
-double DataProcessor::compute_pressure() {
+auto DataProcessor::compute_pressure() -> double {
     double avg = 0.0;
     for (const auto& p : pres) {
         avg += p;
@@ -274,7 +274,7 @@ double DataProcessor::compute_pressure() {
     return avg / pres.size();
 }
 
-double DataProcessor::compute_cv_per_particle() {
+auto DataProcessor::compute_cv_per_particle() -> double {
     double avg1 = 0.0;
     double avg2 = 0.0;
     for (std::size_t i = 0; i < e_p.size(); i++) {
@@ -288,7 +288,7 @@ double DataProcessor::compute_cv_per_particle() {
     return (avg2 - avg1 * avg1) / (t * t * n);
 }
 
-double DataProcessor::compute_msd(const std::size_t& delta_snaps) {
+auto DataProcessor::compute_msd(const std::size_t& delta_snaps) -> double {
     double avg = 0.0;
     for (std::size_t i = 0; i < r.size() - delta_snaps; i++) {
         for (std::size_t j = 0; j < n; j++) {
@@ -298,7 +298,7 @@ double DataProcessor::compute_msd(const std::size_t& delta_snaps) {
     return avg / (n * (r.size() - delta_snaps));
 }
 
-double DataProcessor::compute_vacf(const std::size_t& delta_snaps) {
+auto DataProcessor::compute_vacf(const std::size_t& delta_snaps) -> double {
     double avg = 0.0;
     for (std::size_t i = 0; i < v.size() - delta_snaps; i++) {
         for (std::size_t j = 0; j < n; j++) {
@@ -322,25 +322,25 @@ class SimulationBox {
   public:
     SimulationBox(const std::size_t& n, const double& a_edge_length, const double& a_temperature_sp);
 
-    Vector3d compute_cm_velocity();
-    void     freeze_cm_translation();
-    void     initialize_particle_velocities();
-    double   compute_temperature();
-    void     control_temperature();
+    auto compute_cm_velocity() -> Vector3d;
+    void freeze_cm_translation();
+    void initialize_particle_velocities();
+    auto compute_temperature() -> double;
+    void control_temperature();
 
     void wrap_particle_position(const std::size_t& idx);
 
-    Vector3d get_nearest_image(const std::size_t& i, const std::size_t& j);
+    auto get_nearest_image(const std::size_t& i, const std::size_t& j) -> Vector3d;
 
     void update_neighbour_info();
 
-    std::tuple<Vector3d, double, double> compute_particle_force_energy(const std::size_t& i);
+    auto compute_particle_force_energy(const std::size_t& i) -> std::tuple<Vector3d, double, double>;
 
     void initialize_particle_positions();
     void velocity_verlet_step();
 
-    double compute_ulrc();
-    double compute_plrc();
+    auto compute_ulrc() -> double;
+    auto compute_plrc() -> double;
 
     DataProcessor data_proc;
 
@@ -349,11 +349,11 @@ class SimulationBox {
     double                edge_length;
     double                volume;
     double                temperature_sp;
-    double                thermostat_strength;
-    double                time_step;
-    double                dist_cut_verlet;
-    int                   nbr_info_upd_ival;
-    int                   step_cnt;
+    double                thermostat_strength = 0.01;
+    double                time_step           = 5e-5;
+    double                dist_cut_verlet     = 4.0;
+    int                   nbr_info_upd_ival   = 10;
+    int                   step_cnt            = 0;
     std::mt19937          prng;
 };
 
@@ -362,11 +362,6 @@ SimulationBox::SimulationBox(const std::size_t& n, const double& a_edge_length, 
       edge_length(a_edge_length),
       volume(a_edge_length * a_edge_length * a_edge_length),
       temperature_sp(a_temperature_sp),
-      thermostat_strength(0.01),
-      time_step(5e-5),
-      dist_cut_verlet(4.0),
-      nbr_info_upd_ival(10),
-      step_cnt(0),
       prng() {
     data_proc.n             = n;
     data_proc.edge_length   = a_edge_length;
@@ -381,7 +376,7 @@ SimulationBox::SimulationBox(const std::size_t& n, const double& a_edge_length, 
     }
 }
 
-Vector3d SimulationBox::compute_cm_velocity() {
+auto SimulationBox::compute_cm_velocity() -> Vector3d {
     Vector3d v_cm(0.0, 0.0, 0.0);
     for (std::size_t i = 0; i < particles.size(); i++) {
         v_cm += particles[i].v;
@@ -407,7 +402,7 @@ void SimulationBox::initialize_particle_velocities() {
     freeze_cm_translation();
 }
 
-double SimulationBox::compute_temperature() {
+auto SimulationBox::compute_temperature() -> double {
     double sum_sq_speed = 0.0;
     for (std::size_t i = 0; i < particles.size(); i++) {
         sum_sq_speed += particles[i].v.length_sq();
@@ -434,7 +429,7 @@ void SimulationBox::wrap_particle_position(const std::size_t& idx) {
     }
 }
 
-Vector3d SimulationBox::get_nearest_image(const std::size_t& i, const std::size_t& j) {
+auto SimulationBox::get_nearest_image(const std::size_t& i, const std::size_t& j) -> Vector3d {
     Vector3d nimg = particles[j].r;
 
     for (int k = 0; k < 3; k++) {
@@ -462,13 +457,13 @@ void SimulationBox::update_neighbour_info() {
     }
 }
 
-double SimulationBox::compute_ulrc() {
+auto SimulationBox::compute_ulrc() -> double {
     return particles.size() * (8.0 / 3.0) * M_PI * (particles.size() / volume) *
            ((1.0 / 3.0) * std::pow(lennard_jones_cutoff_distance, -9.0) -
             std::pow(lennard_jones_cutoff_distance, -3.0));
 }
 
-double SimulationBox::compute_plrc() {
+auto SimulationBox::compute_plrc() -> double {
     return (16.0 / 3.0) * M_PI * (particles.size() / volume) * (particles.size() / volume) *
            ((2.0 / 3.0) * std::pow(lennard_jones_cutoff_distance, -9.0) -
             std::pow(lennard_jones_cutoff_distance, -3.0));
@@ -523,7 +518,7 @@ void SimulationBox::initialize_particle_positions() {
 
     for (std::size_t i = 1; i <= mc_iterations; i++) {
         if ((i % 5000) == 0) {
-            double current_percent_accepted = 100.0 * ((double)mc_successes_2 / 5000.0);
+            double current_percent_accepted = 100.0 * (static_cast<double>(mc_successes_2) / 5000.0);
             mc_successes_2                  = 0;
             std::cout << "Try No: " << i << " | Pot. E.: " << (uf + compute_ulrc()) / particles.size()
                       << " | Current % accepted: " << current_percent_accepted << '\n';
@@ -656,17 +651,17 @@ void SimulationBox::velocity_verlet_step() {
     data_proc.pres.push_back(pressure);
     data_proc.temp.push_back(temperature);
     if ((step_cnt % data_proc.snapshot_dist) == 0) {
-        data_proc.r.push_back(std::vector<Vector3f>());
-        data_proc.v.push_back(std::vector<Vector3f>());
-        for (std::size_t i = 0; i < particles.size(); i++) {
+        data_proc.r.emplace_back();
+        data_proc.v.emplace_back();
+        for (auto& particle : particles) {
             Vector3d unwrapped_r(
-                particles[i].r[0] + edge_length * particles[i].box_idcs[0],
-                particles[i].r[1] + edge_length * particles[i].box_idcs[1],
-                particles[i].r[2] + edge_length * particles[i].box_idcs[2]
+                particle.r[0] + edge_length * particle.box_idcs[0],
+                particle.r[1] + edge_length * particle.box_idcs[1],
+                particle.r[2] + edge_length * particle.box_idcs[2]
             );
 
-            data_proc.r[data_proc.r.size() - 1].push_back(unwrapped_r);
-            data_proc.v[data_proc.v.size() - 1].push_back(particles[i].v);
+            data_proc.r[data_proc.r.size() - 1].emplace_back(unwrapped_r);
+            data_proc.v[data_proc.v.size() - 1].emplace_back(particle.v);
         }
     }
 }

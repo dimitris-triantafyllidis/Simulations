@@ -147,40 +147,6 @@ template <typename A> auto entropy(const A& probability_distribution) -> float {
     return entropy;
 }
 
-auto adjust_brightness(Array<float, 3>& image_in, float factor) -> void {
-    for (int64_t i = 0; i < image_in.extents(0); i++) {
-        for (int64_t j = 0; j < image_in.extents(1); j++) {
-            for (int64_t k = 0; k < image_in.extents(2); k++) {
-                image_in[i, j, k] *= factor;
-            }
-        }
-    }
-}
-
-auto clamp_brightness(Array<float, 3>& image_in, float clamp_lower, float clamp_upper) -> void {
-    for (int64_t i = 0; i < image_in.extents(0); i++) {
-        for (int64_t j = 0; j < image_in.extents(1); j++) {
-            float brightness = 0.0;
-
-            if (image_in.extents(2) == 1) {
-                brightness = image_in[i, j, 0];
-            } else if (image_in.extents(2) == 3 || image_in.extents(2) == 4) {
-                brightness = 0.299 * image_in[i, j, 0] + 0.587 * image_in[i, j, 1] + 0.114 * image_in[i, j, 2];
-            }
-
-            float clamped_brightness = std::clamp(brightness, clamp_lower, clamp_upper);
-
-            for (int64_t k = 0; k < image_in.extents(2); k++) {
-                if (brightness < 0.001) {
-                    image_in[i, j, k];
-                } else {
-                    image_in[i, j, k] *= clamped_brightness / brightness;
-                }
-            }
-        }
-    }
-}
-
 auto grayscale(const Array<float, 3>& image_in, Array<float, 3>& image_out) -> void {
     image_out = Array<float, 3>(image_in.extents(0), image_in.extents(1), 1);
 
@@ -385,7 +351,7 @@ auto compute_gradient_magnitude_direction(
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }
 
-    float pi = std::numbers::pi;
+    constexpr float pi = std::numbers::pi_v<float>;
 
     grad_magnitude = Array<float, 3>(grad_x.extents(0), grad_x.extents(1), grad_x.extents(2));
 

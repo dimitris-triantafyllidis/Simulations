@@ -289,7 +289,7 @@ auto cross_correlation(const Array<float, 3>& image_in, const Array<float, 3>& k
 auto make_gaussian(
     const float& sigma_x, const float& sigma_y, const float& theta, const int64_t& k_x, const int64_t& k_y
 ) -> Array<float, 3> {
-    if (!(k_x >= 0) || !(k_y >= 0)) {
+    if (!(k_x >= 0) || !(k_y >= 0) || sigma_x > 0 || sigma_y > 0) {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }
 

@@ -470,7 +470,7 @@ SimulationBox::SimulationBox(const std::size_t &n,
   edge_length(a_edge_length),
   volume(a_edge_length * a_edge_length * a_edge_length),
   temperature_sp(a_temperature_sp),
-  thermostat_strength(1.0),
+  thermostat_strength(0.01),
   time_step(5e-5),
   dist_cut_verlet(4.0),
   nbr_info_upd_ival(10),
@@ -642,7 +642,7 @@ void SimulationBox::initialize_particle_positions()
     std::size_t mc_successes_2 = 0;
     std::size_t mc_nb_info_upd_counter = 0;
 
-    std::size_t mc_iterations = 200000;
+    std::size_t mc_iterations = 2000000;
 
     double ui = 0.0;
     double uf = 0.0;

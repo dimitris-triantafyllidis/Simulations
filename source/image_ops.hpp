@@ -393,7 +393,7 @@ auto compute_gradient_magnitude_direction(
 
     for (int64_t i = 0; i < grad_x.extents(0); i++) {
         for (int64_t j = 0; j < grad_x.extents(1); j++) {
-            for (int64_t k = 1; k < grad_x.extents(2); k++) {
+            for (int64_t k = 0; k < grad_x.extents(2); k++) {
                 grad_magnitude[i, j, k] =
                     std::sqrt(grad_x[i, j, k] * grad_x[i, j, k] + grad_y[i, j, k] * grad_y[i, j, k]);
 

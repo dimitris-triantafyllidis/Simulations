@@ -147,16 +147,6 @@ template <typename A> auto entropy(const A& probability_distribution) -> float {
     return entropy;
 }
 
-auto grayscale(const Array<float, 3>& image_in, Array<float, 3>& image_out) -> void {
-    image_out = Array<float, 3>(image_in.extents(0), image_in.extents(1), 1);
-
-    for (int64_t i = 0; i < image_in.extents(0); i++) {
-        for (int64_t j = 0; j < image_in.extents(1); j++) {
-            image_out[i, j, 0] = 0.299 * image_in[i, j, 0] + 0.587 * image_in[i, j, 1] + 0.114 * image_in[i, j, 2];
-        }
-    }
-}
-
 auto get_points_on_circle(
     const Extents<3>& image_extents, int64_t cx, int64_t cy, int64_t r, std::vector<Extents<3>>& points
 ) -> void {

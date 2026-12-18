@@ -21,6 +21,11 @@ auto read_image(const std::string& file_path, Array<float, 3>& raster_data) -> v
     );
 
     image = image.XYZ2scRGB();
+
+    if (image.format() != VIPS_FORMAT_FLOAT) {
+        image = image.cast(VIPS_FORMAT_FLOAT);
+    }
+
     image = image.flip(VIPS_DIRECTION_VERTICAL);
 
     const int height = image.height();
@@ -42,8 +47,6 @@ auto read_image(const std::string& file_path, Array<float, 3>& raster_data) -> v
     g_free(data);
 }
 
-using namespace vips;
-
 auto write_image(const std::string& file_path, const Array<float, 3>& raster_data) -> void {
     const int height = raster_data.extents(0);
     const int width  = raster_data.extents(1);
@@ -61,7 +64,6 @@ auto write_image(const std::string& file_path, const Array<float, 3>& raster_dat
     image = image.copy(vips::VImage::option()->set("interpretation", VIPS_INTERPRETATION_scRGB));
     image = image.flip(VIPS_DIRECTION_VERTICAL);
     image = image.scRGB2sRGB();
-    image = image.linear(255.0, 0.0).cast(VIPS_FORMAT_UCHAR);
 
     image.write_to_file(file_path.c_str());
 }
@@ -73,10 +75,10 @@ auto write_image_stack(const std::string& file_path, const Array<float, 4>& rast
     const int width  = raster_data.extents(2);
     const int bands  = raster_data.extents(3);
 
-    VImage stack;
+    vips::VImage stack;
 
     for (int s = 0; s < pages; ++s) {
-        VImage page = VImage::new_from_memory(
+        vips::VImage page = vips::VImage::new_from_memory(
             const_cast<float*>(&raster_data[s, 0, 0, 0]),
             static_cast<size_t>(height) * width * bands * sizeof(float),
             width,
@@ -94,7 +96,7 @@ auto write_image_stack(const std::string& file_path, const Array<float, 4>& rast
         }
     }
 
-    stack.tiffsave(file_path.c_str(), VImage::option()->set("page_height", height));
+    stack.tiffsave(file_path.c_str(), vips::VImage::option()->set("page_height", height));
 }
 
 auto resize_image(const Array<float, 3>& image_in, Array<float, 3>& image_out, float factor_x, float factor_y) -> void {
@@ -103,7 +105,7 @@ auto resize_image(const Array<float, 3>& image_in, Array<float, 3>& image_out, f
     const int width  = image_in.extents(1);
     const int bands  = image_in.extents(2);
 
-    VImage input = VImage::new_from_memory(
+    vips::VImage input = vips::VImage::new_from_memory(
         const_cast<float*>(image_in.p_elements()),
         image_in.size() * sizeof(float),
         width,
@@ -117,8 +119,8 @@ auto resize_image(const Array<float, 3>& image_in, Array<float, 3>& image_out, f
 
     image_out = Array<float, 3>(output_height, output_width, bands);
 
-    VImage resized =
-        input.resize(factor_x, VImage::option()->set("vscale", factor_y)->set("kernel", VIPS_KERNEL_LINEAR));
+    vips::VImage resized =
+        input.resize(factor_x, vips::VImage::option()->set("vscale", factor_y)->set("kernel", VIPS_KERNEL_LINEAR));
 
     size_t output_size = 0;
 

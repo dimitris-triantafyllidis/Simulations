@@ -15,7 +15,7 @@ auto main(int argc, char** argv) -> int {
     }
 
     try {
-        const std::string input_file = "/home/dimitris/Downloads/zeng-yili-aW94WuU8hQY-unsplash.jpg";
+        const std::string input_file = "/home/dimitris/Downloads/resized.jpg";
 
         const std::string output_file = "/home/dimitris/Downloads/output.png";
 
@@ -25,9 +25,11 @@ auto main(int argc, char** argv) -> int {
 
         std::println("Loaded image: {} x {}", input_image.extents(1), input_image.extents(0));
 
-        Array<float, 3> output_image;
+        Array<float, 3> output_image = input_image;
 
-        output_image = canny(input_image, 0.1, 0.3);
+        output_image = cross_correlation(output_image, make_gaussian(0.8, 0.8, 0, 1, 1));
+
+        output_image = canny(output_image, 0.1, 0.2);
 
         write_image(output_file, output_image);
 

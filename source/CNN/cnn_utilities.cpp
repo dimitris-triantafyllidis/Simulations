@@ -1,9 +1,10 @@
+// clang-format off
+
 #include "cnn_utilities.hpp"
 
 #include <chrono>
 #include <fstream>
 
-// clang-format off
 
 Dataset::Dataset()
 {

@@ -1,3 +1,5 @@
+// clang-format off
+
 #ifndef CNN_UTILITIES_HPP
 #define CNN_UTILITIES_HPP
 
@@ -5,7 +7,6 @@
 
 #include <Array.hpp>
 
-// clang-format off
 
 class Dataset
 {
@@ -67,6 +68,6 @@ private:
 
 };
 
-// clang-format on
-
 #endif // CNN_UTILITIES_HPP
+
+// clang-format on

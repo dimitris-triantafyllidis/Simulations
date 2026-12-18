@@ -1,11 +1,11 @@
+// clang-format off
+
 #include "cnn_core.hpp"
 
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <random>
-
-// clang-format off
 
 void normalize_input (
     const Array<float, 4> &input,

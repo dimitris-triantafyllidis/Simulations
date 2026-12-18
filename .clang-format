@@ -1,7 +1,67 @@
+
 BasedOnStyle: LLVM
 
-ColumnLimit: 100
+# General
+ColumnLimit: 120
 IndentWidth: 4
 TabWidth: 4
 UseTab: Never
 LineEnding: LF
+
+# Brackets and arguments
+AlignAfterOpenBracket: BlockIndent
+BinPackParameters: false
+BinPackArguments: false
+
+# Consecutive assignments
+AlignConsecutiveAssignments:
+  Enabled: true
+  AcrossEmptyLines: false
+  AcrossComments: false
+  AlignCompound: true
+  PadOperators: true
+
+# Consecutive declarations
+AlignConsecutiveDeclarations:
+  Enabled: true
+  AcrossEmptyLines: false
+  AcrossComments: false
+  AlignFunctionDeclarations: true
+  AlignFunctionPointers: true
+
+# Macros
+AlignConsecutiveMacros:
+  Enabled: true
+  AcrossEmptyLines: false
+  AcrossComments: false
+
+# Bit fields
+AlignConsecutiveBitFields:
+  Enabled: true
+  AcrossEmptyLines: false
+  AcrossComments: false
+
+# Comments and expressions
+AlignTrailingComments:
+  Kind: Always
+  OverEmptyLines: 0
+
+AlignEscapedNewlines: Left
+AlignOperands: Align
+
+# Pointers and references
+PointerAlignment: Left
+DerivePointerAlignment: false
+ReferenceAlignment: Pointer
+
+# Spacing
+SpaceBeforeParens: ControlStatements
+
+# Short constructs
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+
+# Includes
+SortIncludes: CaseSensitive

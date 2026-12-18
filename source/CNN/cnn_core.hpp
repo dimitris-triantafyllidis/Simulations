@@ -1,9 +1,10 @@
+// clang-format off
+
 #ifndef CNN_CORE_HPP
 #define CNN_CORE_HPP
 
 #include <Array.hpp>
 
-// clang-format off
 
 // Declarations
 void normalize_input (
@@ -150,6 +151,6 @@ void gradient_descent_step_adam (
     Array<float, D> &m_updated
 );
 
-// clang-format on
-
 #endif // CNN_CORE_HPP
+
+// clang-format on

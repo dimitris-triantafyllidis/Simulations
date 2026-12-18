@@ -1,11 +1,11 @@
+// clang-format off
+
 #ifndef NUMERICAL_METHODS_HPP
 #define NUMERICAL_METHODS_HPP
 
 #include <algorithm>
 
 #include "Array.hpp"
-
-// clang-format off
 
 //******************************************************************************
 // Newton-Cotes numerical integration
@@ -532,6 +532,6 @@ void solve_linear_system_banded (
     }
 }
 
-// clang-format on
-
 #endif // NUMERICAL_METHODS_HPP
+
+// clang-format on

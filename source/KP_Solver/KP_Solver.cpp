@@ -1,3 +1,5 @@
+// clang-format off
+
 #include <chrono>
 #include <cmath>
 #include <format>
@@ -12,7 +14,6 @@
 
 #include "../numerical_methods.hpp"
 
-// clang-format off
 
 //******************************************************************************
 // Examples of initial conditions one can try

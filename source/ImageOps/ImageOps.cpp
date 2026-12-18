@@ -1,3 +1,4 @@
+#include <numbers>
 #include <print>
 
 #include "../image_ops.hpp"
@@ -15,7 +16,7 @@ auto main(int argc, char** argv) -> int {
     }
 
     try {
-        const std::string input_file = "/home/dimitris/Downloads/resized.jpg";
+        const std::string input_file = "/home/dimitris/Downloads/diagonal.jpeg";
 
         const std::string output_file = "/home/dimitris/Downloads/output.png";
 
@@ -27,9 +28,7 @@ auto main(int argc, char** argv) -> int {
 
         Array<float, 3> output_image = input_image;
 
-        output_image = cross_correlation(output_image, make_gaussian(0.8, 0.8, 0, 1, 1));
-
-        output_image = canny(output_image, 0.1, 0.2);
+        output_image = hough_transform_line(output_image, 0, std::numbers::pi, 100, -100, 100, 100);
 
         write_image(output_file, output_image);
 

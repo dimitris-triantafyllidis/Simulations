@@ -564,8 +564,8 @@ auto hough_transform_line(
 
     std::fill_n(accumulator.p_elements(), accumulator.size(), static_cast<decltype(accumulator)::Element>(0.0));
 
-    double theta_step = (theta_f - theta_i) / (accumulator.extents(0));
-    double rho_step   = (rho_f - rho_i) / (accumulator.extents(1));
+    double theta_step = (theta_f - theta_i) / (accumulator.extents(1));
+    double rho_step   = (rho_f - rho_i) / (accumulator.extents(0));
 
     for (int64_t y = 0; y < in.extents(0); y++) {
         for (int64_t x = 0; x < in.extents(1); x++) {

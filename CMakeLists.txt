@@ -57,6 +57,12 @@ target_link_libraries ( DFT_Solver
         Array::array
 )
 
+# VerletMD
+
+add_executable ( VerletMD
+    ${CMAKE_CURRENT_SOURCE_DIR}/source/VerletMD/VerletMD.cpp
+)
+
 # ImageOps
 
 find_package(PkgConfig QUIET)

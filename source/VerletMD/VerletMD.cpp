@@ -752,7 +752,16 @@ void SimulationBox::velocity_verlet_step()
     std::vector<Vector3d> a_new(particles.size());
 
     for(std::size_t i = 0; i < particles.size(); i++)
+    {
+        particles[i].r = particles[i].r
+                       + particles[i].v * time_step
+                       + particles[i].a * time_step * time_step * 0.5;
+        wrap_particle_position(i);
+    }
+
+    for(std::size_t i = 0; i < particles.size(); i++) {
         a_new[i] = Vector3d(0.0, 0.0, 0.0);
+    }
 
     for(std::size_t i = 0; i < particles.size(); i++)
     {
@@ -770,13 +779,9 @@ void SimulationBox::velocity_verlet_step()
 
     for(std::size_t i = 0; i < particles.size(); i++)
     {
-        particles[i].r = particles[i].r
-                       + particles[i].v * time_step
-                       + particles[i].a * time_step * time_step * 0.5;
         particles[i].v = particles[i].v
                        + 0.5 * time_step * (particles[i].a + a_new[i]);
         particles[i].a = a_new[i];
-        wrap_particle_position(i);
     }
 
     pressure /= 3.0;

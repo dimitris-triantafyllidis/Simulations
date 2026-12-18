@@ -3,9 +3,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <fstream>
-#include <iomanip>
-#include <iostream>
+#include <print>
 #include <random>
+#include <string>
 #include <tuple>
 #include <vector>
 
@@ -514,14 +514,19 @@ void SimulationBox::initialize_particle_positions() {
 
     std::vector<Particle> initial_cfg = particles;
 
-    std::cout << '\n' << "Starting Monte Carlo Equilibration..." << '\n' << '\n';
+    std::println("\nStarting Monte Carlo Equilibration...\n");
 
     for (std::size_t i = 1; i <= mc_iterations; i++) {
         if ((i % 5000) == 0) {
-            double current_percent_accepted = 100.0 * (static_cast<double>(mc_successes_2) / 5000.0);
-            mc_successes_2                  = 0;
-            std::cout << "Try No: " << i << " | Pot. E.: " << (uf + compute_ulrc()) / particles.size()
-                      << " | Current % accepted: " << current_percent_accepted << '\n';
+            const double current_percent_accepted = 100.0 * (static_cast<double>(mc_successes_2) / 5000.0);
+            mc_successes_2                        = 0;
+
+            std::println(
+                "Try No: {} | Pot. E.: {:.6f} | Current % accepted: {:.2f}",
+                i,
+                (uf + compute_ulrc()) / particles.size(),
+                current_percent_accepted
+            );
         }
 
         for (std::size_t j = 0; j < particles.size(); j++) {
@@ -634,18 +639,24 @@ void SimulationBox::velocity_verlet_step() {
     step_cnt++;
 
     if (step_cnt == 1) {
-        std::cout << '\n' << "Starting Verlet Simulation..." << '\n' << '\n';
-        std::cout << std::setw(16) << std::right << "Step Range" << std::setw(10) << std::right << "Avg. T."
-                  << std::setw(16) << std::right << "Avg P." << std::setw(16) << std::right << "Avg. E. Pot."
-                  << std::setw(16) << std::right << "Avg. E. Tot." << '\n';
+        std::println("\nStarting Verlet Simulation...\n");
+
+        std::println(
+            "{:>16}{:>10}{:>16}{:>16}{:>16}", "Step Range", "Avg. T.", "Avg P.", "Avg. E. Pot.", "Avg. E. Tot."
+        );
     } else if ((step_cnt % 5000) == 0) {
-        std::cout << std::setw(8) << std::right << step_cnt - 4999 << '-' << std::setw(7) << std::right << step_cnt
-                  << std::setw(10) << std::right << acc_temp / 5000 << std::setw(16) << std::right << acc_press / 5000
-                  << std::setw(16) << std::right << acc_ep / 5000 << std::setw(16) << std::right << acc_et / 5000
-                  << '\n';
+        std::println(
+            "{:>8}-{:>7}{:>10.6f}{:>16.6f}{:>16.6f}{:>16.6f}",
+            step_cnt - 4999,
+            step_cnt,
+            acc_temp / 5000,
+            acc_press / 5000,
+            acc_ep / 5000,
+            acc_et / 5000
+        );
+
         acc_temp = acc_press = acc_ep = acc_et = 0.0;
     }
-
     data_proc.e_p.push_back(e_p);
     data_proc.e_k.push_back(e_k);
     data_proc.pres.push_back(pressure);
@@ -666,7 +677,7 @@ void SimulationBox::velocity_verlet_step() {
     }
 }
 
-int main() {
+auto main() -> int {
     std::size_t n              = 216;
     double      rho            = 0.1;
     double      temp_sp        = 4;
@@ -756,66 +767,87 @@ int main() {
         box.data_proc.clear();
     }
 
-    std::string output_file_1_name =
+    const std::string output_file_1_name =
         "md_output_1_" + std::to_string(rho) + "_" + std::to_string(temp_sp) + "_" + std::to_string(n);
-    std::ofstream out_file;
-    out_file.open(output_file_1_name);
+
+    std::ofstream out_file(output_file_1_name);
 
     for (std::size_t i = 0; i < vacf[0].size(); i++) {
-        out_file << i * box.data_proc.time_step * box.data_proc.snapshot_dist << " " << msd[0][i] << " " << msd[1][i]
-                 << " " << msd[2][i] << " " << msd[3][i] << " " << vacf[0][i] << " " << vacf[1][i] << " " << vacf[2][i]
-                 << " " << vacf[3][i] << " " << '\n';
+        std::println(
+            out_file,
+            "{} {} {} {} {} {} {} {} {} ",
+            i * box.data_proc.time_step * box.data_proc.snapshot_dist,
+            msd[0][i],
+            msd[1][i],
+            msd[2][i],
+            msd[3][i],
+            vacf[0][i],
+            vacf[1][i],
+            vacf[2][i],
+            vacf[3][i]
+        );
     }
 
     out_file.close();
 
-    std::string output_file_2_name =
+    const std::string output_file_2_name =
         "md_output_2_" + std::to_string(rho) + "_" + std::to_string(temp_sp) + "_" + std::to_string(n);
 
     out_file.open(output_file_2_name);
 
-    std::cout << '\n';
-    std::cout << "Dvacf: " << diff_vacf[0] << ' ' << diff_vacf[1] << ' ' << diff_vacf[2] << ' ' << diff_vacf[3] << '\n';
+    std::println();
+    std::println("Dvacf: {} {} {} {}", diff_vacf[0], diff_vacf[1], diff_vacf[2], diff_vacf[3]);
+    std::println("Dmsd: {} {} {} {}", diff_msd[0], diff_msd[1], diff_msd[2], diff_msd[3]);
 
-    std::cout << "Dmsd: " << diff_msd[0] << ' ' << diff_msd[1] << ' ' << diff_msd[2] << ' ' << diff_msd[3] << '\n';
+    std::println(
+        "Dmsd min: {} {} {} {}",
+        diff_msd_min_max[0][0],
+        diff_msd_min_max[1][0],
+        diff_msd_min_max[2][0],
+        diff_msd_min_max[3][0]
+    );
 
-    std::cout << "Dmsd min: " << diff_msd_min_max[0][0] << ' ' << diff_msd_min_max[1][0] << ' '
-              << diff_msd_min_max[2][0] << ' ' << diff_msd_min_max[3][0] << '\n';
+    std::println(
+        "Dmsd max: {} {} {} {}",
+        diff_msd_min_max[0][1],
+        diff_msd_min_max[1][1],
+        diff_msd_min_max[2][1],
+        diff_msd_min_max[3][1]
+    );
 
-    std::cout << "Dmsd max: " << diff_msd_min_max[0][1] << ' ' << diff_msd_min_max[1][1] << ' '
-              << diff_msd_min_max[2][1] << ' ' << diff_msd_min_max[3][1] << '\n';
+    std::println("Temperature: {} {} {} {}", temp[0], temp[1], temp[2], temp[3]);
+    std::println("Pressure: {} {} {} {}", pres[0], pres[1], pres[2], pres[3]);
+    std::println("CV per Particle: {} {} {} {}", cv[0], cv[1], cv[2], cv[3]);
+    std::println("Potential Energy per Particle: {} {} {} {}", e_p[0], e_p[1], e_p[2], e_p[3]);
+    std::println("Total Energy per Particle: {} {} {} {}", e_t[0], e_t[1], e_t[2], e_t[3]);
 
-    std::cout << "Temperature: " << temp[0] << ' ' << temp[1] << ' ' << temp[2] << ' ' << temp[3] << '\n';
+    std::println(out_file, "Dvacf: {} {} {} {}", diff_vacf[0], diff_vacf[1], diff_vacf[2], diff_vacf[3]);
+    std::println(out_file, "Dmsd: {} {} {} {}", diff_msd[0], diff_msd[1], diff_msd[2], diff_msd[3]);
 
-    std::cout << "Pressure: " << pres[0] << ' ' << pres[1] << ' ' << pres[2] << ' ' << pres[3] << '\n';
+    std::println(
+        out_file,
+        "Dmsd min: {} {} {} {}",
+        diff_msd_min_max[0][0],
+        diff_msd_min_max[1][0],
+        diff_msd_min_max[2][0],
+        diff_msd_min_max[3][0]
+    );
 
-    std::cout << "CV per Particle: " << cv[0] << ' ' << cv[1] << ' ' << cv[2] << ' ' << cv[3] << '\n';
+    std::println(
+        out_file,
+        "Dmsd max: {} {} {} {}",
+        diff_msd_min_max[0][1],
+        diff_msd_min_max[1][1],
+        diff_msd_min_max[2][1],
+        diff_msd_min_max[3][1]
+    );
 
-    std::cout << "Potential Energy per Particle: " << e_p[0] << ' ' << e_p[1] << ' ' << e_p[2] << ' ' << e_p[3] << '\n';
-
-    std::cout << "Total Energy per Particle: " << e_t[0] << ' ' << e_t[1] << ' ' << e_t[2] << ' ' << e_t[3] << '\n';
-
-    out_file << "Dvacf: " << diff_vacf[0] << ' ' << diff_vacf[1] << ' ' << diff_vacf[2] << ' ' << diff_vacf[3] << '\n';
-
-    out_file << "Dmsd: " << diff_msd[0] << ' ' << diff_msd[1] << ' ' << diff_msd[2] << ' ' << diff_msd[3] << '\n';
-
-    out_file << "Dmsd min: " << diff_msd_min_max[0][0] << ' ' << diff_msd_min_max[1][0] << ' ' << diff_msd_min_max[2][0]
-             << ' ' << diff_msd_min_max[3][0] << '\n';
-
-    out_file << "Dmsd max: " << diff_msd_min_max[0][1] << ' ' << diff_msd_min_max[1][1] << ' ' << diff_msd_min_max[2][1]
-             << ' ' << diff_msd_min_max[3][1] << '\n';
-
-    out_file << "Temperature: " << temp[0] << ' ' << temp[1] << ' ' << temp[2] << ' ' << temp[3] << '\n';
-
-    out_file << "Pressure: " << pres[0] << ' ' << pres[1] << ' ' << pres[2] << ' ' << pres[3] << '\n';
-
-    out_file << "CV Per Particle: " << cv[0] << ' ' << cv[1] << ' ' << cv[2] << ' ' << cv[3] << '\n';
-
-    out_file << "Potential Energy Per Particle: " << e_p[0] << ' ' << e_p[1] << ' ' << e_p[2] << ' ' << e_p[3] << '\n';
-
-    out_file << "Total Energy Per Particle: " << e_t[0] << ' ' << e_t[1] << ' ' << e_t[2] << ' ' << e_t[3] << '\n';
+    std::println(out_file, "Temperature: {} {} {} {}", temp[0], temp[1], temp[2], temp[3]);
+    std::println(out_file, "Pressure: {} {} {} {}", pres[0], pres[1], pres[2], pres[3]);
+    std::println(out_file, "CV Per Particle: {} {} {} {}", cv[0], cv[1], cv[2], cv[3]);
+    std::println(out_file, "Potential Energy Per Particle: {} {} {} {}", e_p[0], e_p[1], e_p[2], e_p[3]);
+    std::println(out_file, "Total Energy Per Particle: {} {} {} {}", e_t[0], e_t[1], e_t[2], e_t[3]);
 
     out_file.close();
-
     return 0;
 }

@@ -5,6 +5,7 @@
 #include <vips/vips8>
 
 #include <iostream>
+#include <print>
 #include <stdexcept>
 #include <string>
 
@@ -22,7 +23,7 @@ int main(int argc, char** argv) {
 
         read_image(input_file, input_image);
 
-        std::cout << "Loaded image: " << input_image.extents(1) << "x" << input_image.extents(0) << '\n';
+        std::println("Loaded image: {} x {}", input_image.extents(1), input_image.extents(0));
 
         Array<float, 3> output_image;
 
@@ -30,14 +31,14 @@ int main(int argc, char** argv) {
 
         write_image(output_file, output_image);
 
-        std::cout << "Saved image: " << output_file << '\n';
+        std::println("Saved image: {}", output_file);
     } catch (const vips::VError& e) {
-        std::cerr << "libvips error: " << e.what() << '\n';
+        std::println(std::cerr, "libvips error: {}", e.what());
         vips_error_clear();
         vips_shutdown();
         return 1;
     } catch (const std::exception& e) {
-        std::cerr << "Error: " << e.what() << '\n';
+        std::println(std::cerr, "Error: {}", e.what());
         vips_shutdown();
         return 1;
     }

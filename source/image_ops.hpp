@@ -488,14 +488,26 @@ auto canny_double_threshold_classify(const Array<float, 3>& in, float threshold_
 }
 
 auto track_edge(Array<float, 3>& in, int64_t i, int64_t j, int64_t k) -> void {
-    for (int64_t ni = -1; ni <= 1; ni++) {
-        for (int64_t nj = -1; nj <= 1; nj++) {
-            if ((ni == 0 && nj == 0) || i + ni < 0 || j + nj < 0 || i + ni > in.extents(0) - 1 ||
-                j + nj > in.extents(1) - 1 || in[i + ni, j + nj, k] != 1) {
-                continue;
-            } else {
-                in[i + ni, j + nj, k] = 2;
-                track_edge(in, i + ni, j + nj, k);
+
+    std::vector<std::array<int64_t, 2>> worklist;
+    worklist.push_back({i, j});
+
+    while (!worklist.empty()) {
+        auto [ci, cj] = worklist.back();
+        worklist.pop_back();
+
+        for (int64_t ni = -1; ni <= 1; ni++) {
+            for (int64_t nj = -1; nj <= 1; nj++) {
+                const auto ii = ci + ni;
+                const auto jj = cj + nj;
+
+                if ((ni == 0 && nj == 0) || ii < 0 || jj < 0 || ii >= in.extents(0) || jj >= in.extents(1) ||
+                    in[ii, jj, k] != 1) {
+                    continue;
+                }
+
+                in[ii, jj, k] = 2;
+                worklist.push_back({ii, jj});
             }
         }
     }

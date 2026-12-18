@@ -57,3 +57,25 @@ target_link_libraries ( DFT_Solver
         Array::array
 )
 
+# ImageOps
+
+find_package(PkgConfig QUIET)
+
+if(PkgConfig_FOUND)
+    pkg_check_modules(VIPS QUIET IMPORTED_TARGET vips-cpp)
+    if(VIPS_FOUND)
+        add_executable(ImageOps
+            ${CMAKE_CURRENT_SOURCE_DIR}/source/ImageOps/ImageOps.cpp
+        )
+        target_link_libraries ( ImageOps
+            PRIVATE
+                PkgConfig::VIPS
+                Array::array
+        )
+    else()
+        message(STATUS "libvips not found: ImageOps disabled")
+    endif()
+else()
+    message(STATUS "PkgConfig not found: ImageOps disabled")
+endif()
+

@@ -16,17 +16,16 @@ auto main(int argc, char *const *argv) -> int {
     }
 
     try {
-        const std::string input_file  = "/home/dimitris/Downloads/hough_circle_test.png";
+        const std::string input_file  = "/home/dimitris/Downloads/3.png";
         const std::string output_file = "/home/dimitris/Downloads/output.tiff";
 
         auto [input_image, color_profile] = read_image(input_file);
 
         std::println("Loaded image: {} x {}", input_image.extents(1), input_image.extents(0));
 
-        Array<float, 4> const output_image =
-            hough_transform_circle(input_image, 0, 300, 100, 0, 1000, 100, 0, 1000, 100);
+        auto [output_image, location] = locate_circle_center(input_image, 0, 0, 200, 200, 3, 100);
 
-        write_image_stack(output_file, output_image, color_profile);
+        write_image(output_file, output_image, color_profile);
 
         std::println("Saved image: {}", output_file);
     } catch (const vips::VError &e) {

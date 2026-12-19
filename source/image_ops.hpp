@@ -749,7 +749,7 @@ auto locate_circle_center(
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }
 
-    Array<float, 3> entropy_scores(y_max - y_min, x_max - x_min, 1);
+    Array<float, 3> entropy_scores(y_max - y_min, x_max - x_min, 3);
 
     for (int64_t i = y_min; i < y_max; i++) {
         for (int64_t j = x_min; j < x_max; j++) {
@@ -766,7 +766,9 @@ auto locate_circle_center(
                 mean_intensity /= mean_intensity_per_r_sum;
             }
 
-            entropy_scores[i - y_min, j - x_min, 0] = entropy(mean_intensity_per_r);
+            for (int64_t c = 0; c < entropy_scores.extents(2); c++) {
+                entropy_scores[i - y_min, j - x_min, c] = entropy(mean_intensity_per_r);
+            }
         }
     }
 

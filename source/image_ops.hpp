@@ -672,6 +672,9 @@ auto hough_transform_circle(
     double const cy_step = (cy_f - cy_i) / (accumulator.extents(1));
     double const cx_step = (cx_f - cx_i) / (accumulator.extents(2));
 
+    int64_t const theta_bin_count = 360;
+    double const  theta_step      = 2.0 * std::numbers::pi / theta_bin_count;
+
     std::fill_n(accumulator.p_elements(), accumulator.size(), static_cast<decltype(accumulator)::Element>(0.0));
 
     for (int64_t y = 0; y < in.extents(0); y++) {
@@ -679,14 +682,24 @@ auto hough_transform_circle(
             for (int64_t c = 0; c < in.extents(2); c++) {
                 if (in[y, x, c] != 0) {
                     for (int64_t r_idx = 0; r_idx < r_bin_count; r_idx++) {
-                        float const r  = r_i + r_idx * r_step;
-                        float const cx = x;
-                        float const cy = y;
+                        double const r = r_i + (r_idx + 0.5) * r_step;
+                        for (int64_t theta_idx = 0; theta_idx < theta_bin_count; theta_idx++) {
+                            double const theta = theta_idx * theta_step;
 
-                        int64_t const cx_idx = std::floor(((cx - cx_i) / (cx_f - cx_i)) * (cx_bin_count - 1));
-                        int64_t const cy_idx = std::floor(((cy - cy_i) / (cy_f - cy_i)) * (cy_bin_count - 1));
+                            double const cx = x - r * std::cos(theta);
+                            double const cy = y - r * std::sin(theta);
 
-                        auto const accumulator_view = make_slice_view<3, {1, 2, 3}>(accumulator, {r_idx, 0, 0, 0});
+                            auto const cx_idx = static_cast<int64_t>(std::floor((cx - cx_i) / cx_step));
+                            auto const cy_idx = static_cast<int64_t>(std::floor((cy - cy_i) / cy_step));
+
+                            if (cx_idx < 0 || cx_idx >= cx_bin_count || cy_idx < 0 || cy_idx >= cy_bin_count) {
+                                continue;
+                            }
+
+                            auto const accumulator_view = make_slice_view<3, {1, 2, 3}>(accumulator, {r_idx, 0, 0, 0});
+
+                            accumulator_view[cy_idx, cx_idx, c] += 1.0F;
+                        }
                     }
                 }
             }

@@ -16,18 +16,17 @@ auto main(int argc, char *const *argv) -> int {
     }
 
     try {
-        const std::string input_file  = "/home/dimitris/Downloads/line1.jpeg";
-        const std::string output_file = "/home/dimitris/Downloads/output.png";
+        const std::string input_file  = "/home/dimitris/Downloads/hough_circle_test.png";
+        const std::string output_file = "/home/dimitris/Downloads/output.tiff";
 
         auto [input_image, color_profile] = read_image(input_file);
 
         std::println("Loaded image: {} x {}", input_image.extents(1), input_image.extents(0));
 
-        Array<float, 3> output_image = input_image;
+        Array<float, 4> const output_image =
+            hough_transform_circle(input_image, 0, 300, 100, 0, 1000, 100, 0, 1000, 100);
 
-        output_image = hough_transform_line(output_image, -1, std::numbers::pi, 100, -100, 100, 100);
-
-        write_image(output_file, output_image, color_profile);
+        write_image_stack(output_file, output_image, color_profile);
 
         std::println("Saved image: {}", output_file);
     } catch (const vips::VError &e) {

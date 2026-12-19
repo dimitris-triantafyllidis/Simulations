@@ -10,7 +10,7 @@
 #include <stdexcept>
 #include <string>
 
-auto main(int argc, char **argv) -> int {
+auto main(int argc, char *const *argv) -> int {
     if (VIPS_INIT(argv[0])) {
         vips_error_exit(nullptr);
     }

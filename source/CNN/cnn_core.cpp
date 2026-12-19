@@ -10,7 +10,7 @@ void normalize_input(const Array<float, 4> &input, Array<float, 4> &output) {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }
 
-    float n = input.extents(1) * input.extents(2) * input.extents(3);
+    float const n = input.extents(1) * input.extents(2) * input.extents(3);
 
     for (int64_t i = 0; i < input.extents(0); i++) {
         float m = 0.0;
@@ -163,8 +163,8 @@ auto cross_correlation_output_extents(
 }
 
 void initialize_w(Array<float, 4> &w) {
-    float m = 0.0;
-    float v = 2.0 / (static_cast<float>(w.size()) / static_cast<float>(w.extents(0)));
+    float const m = 0.0;
+    float const v = 2.0 / (static_cast<float>(w.size()) / static_cast<float>(w.extents(0)));
 
     std::mt19937_64                 prng(std::chrono::system_clock::now().time_since_epoch().count());
     std::normal_distribution<float> nd(m, std::sqrt(v));
@@ -189,7 +189,7 @@ void cross_correlation(
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }
 
-    auto output_extents_computed = cross_correlation_output_extents(input_extents, f, d, s, n);
+    auto const output_extents_computed = cross_correlation_output_extents(input_extents, f, d, s, n);
 
     if (output.extents() != output_extents_computed) {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
@@ -241,7 +241,7 @@ void cross_correlation_gradient(
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }
 
-    auto output_extents_computed = cross_correlation_output_extents(input_extents, f, d, s, n);
+    auto const output_extents_computed = cross_correlation_output_extents(input_extents, f, d, s, n);
 
     if (output.extents() != output_extents_computed) {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
@@ -276,7 +276,7 @@ void cross_correlation_gradient(
             i_w[0] = i_o[1];
             for (i_o[2] = 0; i_o[2] < output.extents(2); i_o[2]++)
                 for (i_o[3] = 0; i_o[3] < output.extents(3); i_o[3]++) {
-                    float c             = fa_gradient(fa_inverse(output[i_o])) * output_gradient[i_o];
+                    float const c       = fa_gradient(fa_inverse(output[i_o])) * output_gradient[i_o];
                     b_gradient[i_o[1]] += c;
                     for (i_w[1] = 0; i_w[1] < w.extents(1); i_w[1]++)
                         for (i_w[2] = 0; i_w[2] < w.extents(2); i_w[2]++)
@@ -338,7 +338,7 @@ void batch_normalization(
     }
 
     for (int64_t j = 0; j < input.extents(1); j++) {
-        float s = std::sqrt(v[j] + epsilon);
+        float const s = std::sqrt(v[j] + epsilon);
         for (int64_t i = 0; i < input.extents(0); i++)
             for (int64_t k = 0; k < input.extents(2); k++)
                 for (int64_t l = 0; l < input.extents(3); l++)
@@ -372,18 +372,18 @@ void batch_normalization_gradient(
     std::fill_n(a_gradient.p_elements(), a_gradient.size(), 0.0f);
     std::fill_n(b_gradient.p_elements(), b_gradient.size(), 0.0f);
 
-    float n = static_cast<float>(input.size()) / static_cast<float>(input.extents(1));
+    float const n = static_cast<float>(input.size()) / static_cast<float>(input.extents(1));
 
     for (int64_t j = 0; j < input.extents(1); j++) {
-        float s    = std::sqrt(v[j] + epsilon);
-        float sum1 = 0.0;
-        float sum2 = 0.0;
+        float const s    = std::sqrt(v[j] + epsilon);
+        float       sum1 = 0.0;
+        float       sum2 = 0.0;
         for (int64_t i = 0; i < input.extents(0); i++)
             for (int64_t k = 0; k < input.extents(2); k++)
                 for (int64_t l = 0; l < input.extents(3); l++) {
-                    float c  = f_gradient(f_inverse(output[i, j, k, l])) * output_gradient[i, j, k, l];
-                    sum1    -= c;
-                    sum2    -= c * (input[i, j, k, l] - m[j]);
+                    float const c  = f_gradient(f_inverse(output[i, j, k, l])) * output_gradient[i, j, k, l];
+                    sum1          -= c;
+                    sum2          -= c * (input[i, j, k, l] - m[j]);
                 }
 
         sum1 *= a[j] / (s * n);
@@ -392,7 +392,7 @@ void batch_normalization_gradient(
         for (int64_t i = 0; i < input.extents(0); i++)
             for (int64_t k = 0; k < input.extents(2); k++)
                 for (int64_t l = 0; l < input.extents(3); l++) {
-                    float c        = f_gradient(f_inverse(output[i, j, k, l])) * output_gradient[i, j, k, l];
+                    float const c  = f_gradient(f_inverse(output[i, j, k, l])) * output_gradient[i, j, k, l];
                     a_gradient[j] += c * (input[i, j, k, l] - m[j]) / s;
                     b_gradient[j] += c;
                     input_gradient[i, j, k, l] = sum1 + c * a[j] / s + sum2 * 2.0 * (input[i, j, k, l] - m[j]) / n;
@@ -410,7 +410,7 @@ void dropout(const Array<float, 4> &input, float p, Array<float, 4> &output, Arr
     std::uniform_real_distribution<float> ud(0.0, 1.0);
 
     for (int64_t i = 0; i < input.size(); i++) {
-        float r = ud(prng);
+        float const r = ud(prng);
         if (r >= p) {
             mask.p_elements()[i]   = false;
             output.p_elements()[i] = 0.0;

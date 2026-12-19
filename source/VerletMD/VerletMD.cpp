@@ -149,13 +149,13 @@ using Vector3f = Vector3<float>;
 constexpr double lennard_jones_cutoff_distance = 2.5;
 
 auto compute_energy(const Vector3d &r1, const Vector3d &r2) -> double {
-    double dist_pow_2 = (r1 - r2).length_sq();
+    double const dist_pow_2 = (r1 - r2).length_sq();
     if (dist_pow_2 <= lennard_jones_cutoff_distance * lennard_jones_cutoff_distance) {
-        double dist_pow_6  = dist_pow_2 * dist_pow_2 * dist_pow_2;
-        double dist_pow_12 = dist_pow_6 * dist_pow_6;
-        double shift =
+        double const dist_pow_6  = dist_pow_2 * dist_pow_2 * dist_pow_2;
+        double const dist_pow_12 = dist_pow_6 * dist_pow_6;
+        double const shift =
             4.0 / std::pow(lennard_jones_cutoff_distance, 12.0) - 4.0 / std::pow(lennard_jones_cutoff_distance, 6.0);
-        double energy = 4.0 / dist_pow_12 - 4.0 / dist_pow_6 - shift;
+        double const energy = 4.0 / dist_pow_12 - 4.0 / dist_pow_6 - shift;
         return energy;
     } else {
         return 0.0;
@@ -163,16 +163,16 @@ auto compute_energy(const Vector3d &r1, const Vector3d &r2) -> double {
 }
 
 auto compute_force(const Vector3d &r1, const Vector3d &r2) -> std::tuple<Vector3d, double> {
-    Vector3d v21  = r1 - r2;
-    double   dist = v21.length();
+    Vector3d const v21  = r1 - r2;
+    double const   dist = v21.length();
     if (dist <= lennard_jones_cutoff_distance) {
-        double   dist_pow_2  = dist * dist;
-        double   dist_pow_6  = dist_pow_2 * dist_pow_2 * dist_pow_2;
-        double   dist_pow_12 = dist_pow_6 * dist_pow_6;
-        double   dist_pow_7  = dist_pow_6 * dist;
-        double   dist_pow_13 = dist_pow_12 * dist;
-        double   force_mag   = 48.0 / dist_pow_13 - 24.0 / dist_pow_7;
-        Vector3d force_dir   = v21 / dist;
+        double const   dist_pow_2  = dist * dist;
+        double const   dist_pow_6  = dist_pow_2 * dist_pow_2 * dist_pow_2;
+        double const   dist_pow_12 = dist_pow_6 * dist_pow_6;
+        double const   dist_pow_7  = dist_pow_6 * dist;
+        double const   dist_pow_13 = dist_pow_12 * dist;
+        double const   force_mag   = 48.0 / dist_pow_13 - 24.0 / dist_pow_7;
+        Vector3d const force_dir   = v21 / dist;
         return std::make_tuple(force_dir, force_mag);
     } else {
         return std::make_tuple(Vector3d(0.0, 0.0, 0.0), 0.0);
@@ -181,22 +181,22 @@ auto compute_force(const Vector3d &r1, const Vector3d &r2) -> std::tuple<Vector3
 
 auto compute_force_energy(const Vector3d &r1, const Vector3d &r2) -> std::tuple<Vector3d, double, double, double> {
 
-    Vector3d v21  = r1 - r2;
-    double   dist = v21.length();
+    Vector3d const v21  = r1 - r2;
+    double const   dist = v21.length();
 
     if (dist <= lennard_jones_cutoff_distance) {
-        double dist_pow_2  = dist * dist;
-        double dist_pow_6  = dist_pow_2 * dist_pow_2 * dist_pow_2;
-        double dist_pow_12 = dist_pow_6 * dist_pow_6;
-        double dist_pow_7  = dist_pow_6 * dist;
-        double dist_pow_13 = dist_pow_12 * dist;
+        double const dist_pow_2  = dist * dist;
+        double const dist_pow_6  = dist_pow_2 * dist_pow_2 * dist_pow_2;
+        double const dist_pow_12 = dist_pow_6 * dist_pow_6;
+        double const dist_pow_7  = dist_pow_6 * dist;
+        double const dist_pow_13 = dist_pow_12 * dist;
 
-        double   force_mag = 48.0 / dist_pow_13 - 24.0 / dist_pow_7;
-        Vector3d force_dir = v21 / dist;
+        double const   force_mag = 48.0 / dist_pow_13 - 24.0 / dist_pow_7;
+        Vector3d const force_dir = v21 / dist;
 
-        double shift =
+        double const shift =
             4.0 / std::pow(lennard_jones_cutoff_distance, 12.0) - 4.0 / std::pow(lennard_jones_cutoff_distance, 6.0);
-        double energy = 4.0 / dist_pow_12 - 4.0 / dist_pow_6 - shift;
+        double const energy = 4.0 / dist_pow_12 - 4.0 / dist_pow_6 - shift;
 
         return std::make_tuple(force_dir, force_mag, force_mag * dist, energy);
     } else {
@@ -278,13 +278,13 @@ auto DataProcessor::compute_cv_per_particle() -> double {
     double avg1 = 0.0;
     double avg2 = 0.0;
     for (std::size_t i = 0; i < e_p.size(); i++) {
-        double e_tot  = e_p[i] + e_k[i];
-        avg1         += e_tot;
-        avg2         += e_tot * e_tot;
+        double const e_tot  = e_p[i] + e_k[i];
+        avg1               += e_tot;
+        avg2               += e_tot * e_tot;
     }
-    avg1     /= e_p.size();
-    avg2     /= e_p.size();
-    double t  = compute_temperature();
+    avg1           /= e_p.size();
+    avg2           /= e_p.size();
+    double const t  = compute_temperature();
     return (avg2 - avg1 * avg1) / (t * t * n);
 }
 
@@ -378,17 +378,17 @@ SimulationBox::SimulationBox(const std::size_t &n, const double &a_edge_length, 
 
 auto SimulationBox::compute_cm_velocity() -> Vector3d {
     Vector3d v_cm(0.0, 0.0, 0.0);
-    for (std::size_t i = 0; i < particles.size(); i++) {
-        v_cm += particles[i].v;
+    for (auto const &particle : particles) {
+        v_cm += particle.v;
     }
     v_cm /= particles.size();
     return v_cm;
 }
 
 void SimulationBox::freeze_cm_translation() {
-    Vector3d v_cm = compute_cm_velocity();
-    for (std::size_t i = 0; i < particles.size(); i++) {
-        particles[i].v -= v_cm;
+    Vector3d const v_cm = compute_cm_velocity();
+    for (auto &particle : particles) {
+        particle.v -= v_cm;
     }
 }
 
@@ -404,16 +404,16 @@ void SimulationBox::initialize_particle_velocities() {
 
 auto SimulationBox::compute_temperature() -> double {
     double sum_sq_speed = 0.0;
-    for (std::size_t i = 0; i < particles.size(); i++) {
-        sum_sq_speed += particles[i].v.length_sq();
+    for (auto const &particle : particles) {
+        sum_sq_speed += particle.v.length_sq();
     }
     return sum_sq_speed / (3.0 * particles.size());
 }
 
 void SimulationBox::control_temperature() {
-    double temperature = compute_temperature();
-    for (std::size_t i = 0; i < particles.size(); i++) {
-        particles[i].v *= std::sqrt(1.0 + thermostat_strength * (temperature_sp / temperature - 1.0));
+    double const temperature = compute_temperature();
+    for (auto &particle : particles) {
+        particle.v *= std::sqrt(1.0 + thermostat_strength * (temperature_sp / temperature - 1.0));
     }
 }
 
@@ -433,7 +433,7 @@ auto SimulationBox::get_nearest_image(const std::size_t &i, const std::size_t &j
     Vector3d nimg = particles[j].r;
 
     for (int k = 0; k < 3; k++) {
-        double d = particles[i].r[k] - particles[j].r[k];
+        double const d = particles[i].r[k] - particles[j].r[k];
         if (d > 0.5 * edge_length) {
             nimg[k] += edge_length;
         } else if (d < -0.5 * edge_length) {
@@ -448,8 +448,8 @@ void SimulationBox::update_neighbour_info() {
     for (std::size_t i = 0; i < particles.size(); i++) {
         particles[i].nbrs.resize(0);
         for (std::size_t j = i + 1; j < particles.size(); j++) {
-            Vector3d nearest_image = get_nearest_image(i, j);
-            double   dist_pow_2    = (particles[i].r - nearest_image).length_sq();
+            Vector3d const nearest_image = get_nearest_image(i, j);
+            double const   dist_pow_2    = (particles[i].r - nearest_image).length_sq();
             if (dist_pow_2 <= (dist_cut_verlet * dist_cut_verlet)) {
                 particles[i].nbrs.push_back(j);
             }
@@ -470,13 +470,13 @@ auto SimulationBox::compute_plrc() -> double {
 }
 
 void SimulationBox::initialize_particle_positions() {
-    double cbrtn = std::ceil(std::cbrt((double)particles.size()));
-    double delta = edge_length / cbrtn;
+    double const cbrtn = std::ceil(std::cbrt((double)particles.size()));
+    double const delta = edge_length / cbrtn;
 
     for (std::size_t i = 0; i < cbrtn; i++) {
         for (std::size_t j = 0; j < cbrtn; j++) {
             for (std::size_t k = 0; k < cbrtn; k++) {
-                std::size_t idx = i * cbrtn * cbrtn + j * cbrtn + k;
+                std::size_t const idx = i * cbrtn * cbrtn + j * cbrtn + k;
                 if (idx < particles.size()) {
                     particles[idx].r[0]        = delta * i;
                     particles[idx].r[1]        = delta * j;
@@ -487,8 +487,9 @@ void SimulationBox::initialize_particle_positions() {
         }
     }
 
-    double      max_perturb_per_coord = (dist_cut_verlet - lennard_jones_cutoff_distance) / 64.0;
-    std::size_t mc_nb_info_upd_ival = (dist_cut_verlet - lennard_jones_cutoff_distance) / (max_perturb_per_coord * 2.0);
+    double const      max_perturb_per_coord = (dist_cut_verlet - lennard_jones_cutoff_distance) / 64.0;
+    std::size_t const mc_nb_info_upd_ival =
+        (dist_cut_verlet - lennard_jones_cutoff_distance) / (max_perturb_per_coord * 2.0);
 
     std::uniform_real_distribution<double> urd_pert(-max_perturb_per_coord, max_perturb_per_coord);
     std::uniform_real_distribution<double> urd_0_1(0.0, 1.0);
@@ -497,7 +498,7 @@ void SimulationBox::initialize_particle_positions() {
     std::size_t mc_successes_2         = 0;
     std::size_t mc_nb_info_upd_counter = 0;
 
-    std::size_t mc_iterations = 2000000;
+    std::size_t const mc_iterations = 2000000;
 
     double ui = 0.0;
     double uf = 0.0;
@@ -506,9 +507,9 @@ void SimulationBox::initialize_particle_positions() {
 
     for (std::size_t it1 = 0; it1 < particles.size(); it1++) {
         for (std::size_t it2 = 0; it2 < particles[it1].nbrs.size(); it2++) {
-            std::size_t idx  = particles[it1].nbrs[it2];
-            Vector3d    r2   = get_nearest_image(it1, idx);
-            ui              += compute_energy(particles[it1].r, r2);
+            std::size_t const idx  = particles[it1].nbrs[it2];
+            Vector3d const    r2   = get_nearest_image(it1, idx);
+            ui                    += compute_energy(particles[it1].r, r2);
         }
     }
 
@@ -542,9 +543,9 @@ void SimulationBox::initialize_particle_positions() {
         uf = 0.0;
         for (std::size_t it1 = 0; it1 < particles.size(); it1++) {
             for (std::size_t it2 = 0; it2 < particles[it1].nbrs.size(); it2++) {
-                std::size_t idx  = particles[it1].nbrs[it2];
-                Vector3d    r2   = get_nearest_image(it1, idx);
-                uf              += compute_energy(particles[it1].r, r2);
+                std::size_t const idx  = particles[it1].nbrs[it2];
+                Vector3d const    r2   = get_nearest_image(it1, idx);
+                uf                    += compute_energy(particles[it1].r, r2);
             }
         }
 
@@ -555,7 +556,7 @@ void SimulationBox::initialize_particle_positions() {
             ui          = uf;
             initial_cfg = particles;
         } else {
-            double p_accept = std::exp(-(uf - ui) / temperature_sp);
+            double const p_accept = std::exp(-(uf - ui) / temperature_sp);
             if (urd_0_1(prng) <= p_accept) {
                 mc_successes++;
                 mc_successes_2++;
@@ -604,13 +605,13 @@ void SimulationBox::velocity_verlet_step() {
 
     for (std::size_t i = 0; i < particles.size(); i++) {
         for (std::size_t j = 0; j < particles[i].nbrs.size(); j++) {
-            std::size_t idx  = particles[i].nbrs[j];
-            Vector3d    rj   = get_nearest_image(i, idx);
-            auto        fe   = compute_force_energy(particles[i].r, rj);
-            a_new[i]        += std::get<0>(fe) * std::get<1>(fe);
-            a_new[idx]      -= std::get<0>(fe) * std::get<1>(fe);
-            pressure        += std::get<2>(fe);
-            e_p             += std::get<3>(fe);
+            std::size_t const idx  = particles[i].nbrs[j];
+            Vector3d const    rj   = get_nearest_image(i, idx);
+            auto              fe   = compute_force_energy(particles[i].r, rj);
+            a_new[i]              += std::get<0>(fe) * std::get<1>(fe);
+            a_new[idx]            -= std::get<0>(fe) * std::get<1>(fe);
+            pressure              += std::get<2>(fe);
+            e_p                   += std::get<3>(fe);
         }
     }
 
@@ -665,7 +666,7 @@ void SimulationBox::velocity_verlet_step() {
         data_proc.r.emplace_back();
         data_proc.v.emplace_back();
         for (auto &particle : particles) {
-            Vector3d unwrapped_r(
+            Vector3d const unwrapped_r(
                 particle.r[0] + edge_length * particle.box_idcs[0],
                 particle.r[1] + edge_length * particle.box_idcs[1],
                 particle.r[2] + edge_length * particle.box_idcs[2]
@@ -678,10 +679,10 @@ void SimulationBox::velocity_verlet_step() {
 }
 
 auto main() -> int {
-    std::size_t n              = 216;
-    double      rho            = 0.1;
-    double      temp_sp        = 4;
-    std::size_t n_verlet_steps = 600000;
+    std::size_t const n              = 216;
+    double const      rho            = 0.1;
+    double const      temp_sp        = 4;
+    std::size_t const n_verlet_steps = 600000;
 
     SimulationBox box(n, std::cbrt(n / rho), temp_sp);
 
@@ -704,7 +705,7 @@ auto main() -> int {
             box.velocity_verlet_step();
         }
 
-        std::size_t n_snaps = box.data_proc.r.size();
+        std::size_t const n_snaps = box.data_proc.r.size();
 
         for (std::size_t i = 0; i < (n_snaps * 0.75); i++) {
             msd[k].push_back(box.data_proc.compute_msd(i));
@@ -732,21 +733,21 @@ auto main() -> int {
         double      b         = 0.0;
         std::size_t ndata     = 0;
 
-        std::size_t i0 = msd[k].size() * 0.75;
+        std::size_t const i0 = msd[k].size() * 0.75;
 
         slope_min = msd[k][i0] - msd[k][i0 - 1];
         slope_max = msd[k][i0] - msd[k][i0 - 1];
 
         for (std::size_t i = i0; i < msd[k].size(); i++) {
             ndata++;
-            double x  = (i - i0) * box.data_proc.time_step * box.data_proc.snapshot_dist;
-            double y  = msd[k][i];
-            sx       += x;
-            sy       += y;
-            sxy      += x * y;
-            sx2      += x * x;
+            double const x  = (i - i0) * box.data_proc.time_step * box.data_proc.snapshot_dist;
+            double const y  = msd[k][i];
+            sx             += x;
+            sy             += y;
+            sxy            += x * y;
+            sx2            += x * x;
 
-            double slope = msd[k][i] - msd[k][i - 1];
+            double const slope = msd[k][i] - msd[k][i - 1];
 
             if (slope < slope_min) {
                 slope_min = slope;

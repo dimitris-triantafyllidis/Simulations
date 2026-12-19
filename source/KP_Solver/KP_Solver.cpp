@@ -54,11 +54,11 @@ double KP_ic_2(double x, double y, double t) {
 
     */
 
-    double x0 = 15.0;
-    double y0 = 0.0;
-    double kI = std::sqrt(6.0) / 4.0;
+    double const x0 = 15.0;
+    double const y0 = 0.0;
+    double const kI = std::sqrt(6.0) / 4.0;
 
-    double n = -4.0 * (x - x0) * (x - x0) + 16.0 * kI * kI * (y - y0) * (y - y0) + 1.0 / (kI * kI);
+    double const n = -4.0 * (x - x0) * (x - x0) + 16.0 * kI * kI * (y - y0) * (y - y0) + 1.0 / (kI * kI);
 
     double d = 4.0 * (x - x0) * (x - x0) + 16.0 * kI * kI * (y - y0) * (y - y0) + 1.0 / (kI * kI);
 
@@ -84,21 +84,21 @@ double KP_ic_3(double x, double y, double t) {
 
     */
 
-    double x01 = 15.0;
-    double y01 = 0.0;
-    double k1I = std::sqrt(6.0) / 4.0;
+    double const x01 = 15.0;
+    double const y01 = 0.0;
+    double const k1I = std::sqrt(6.0) / 4.0;
 
-    double n1 = -4.0 * (x - x01) * (x - x01) + 16.0 * k1I * k1I * (y - y01) * (y - y01) + 1.0 / (k1I * k1I);
+    double const n1 = -4.0 * (x - x01) * (x - x01) + 16.0 * k1I * k1I * (y - y01) * (y - y01) + 1.0 / (k1I * k1I);
 
     double d1 = 4.0 * (x - x01) * (x - x01) + 16.0 * k1I * k1I * (y - y01) * (y - y01) + 1.0 / (k1I * k1I);
 
     d1 *= d1;
 
-    double x02 = 31.0;
-    double y02 = 0.0;
-    double k2I = std::sqrt(6.0) / 8.0;
+    double const x02 = 31.0;
+    double const y02 = 0.0;
+    double const k2I = std::sqrt(6.0) / 8.0;
 
-    double n2 = -4.0 * (x - x02) * (x - x02) + 16.0 * k2I * k2I * (y - y02) * (y - y02) + 1.0 / (k2I * k2I);
+    double const n2 = -4.0 * (x - x02) * (x - x02) + 16.0 * k2I * k2I * (y - y02) * (y - y02) + 1.0 / (k2I * k2I);
 
     double d2 = 4.0 * (x - x02) * (x - x02) + 16.0 * k2I * k2I * (y - y02) * (y - y02) + 1.0 / (k2I * k2I);
 
@@ -115,14 +115,14 @@ constexpr double sigma_sq = -1.0;
 
 auto RK4_f(const double &t, const Array<std::complex<double>, 2> &u, const Array<double, 2> &hy_hx)
     -> Array<std::complex<double>, 2> {
-    int64_t ny = u.extents(0);
-    int64_t nx = u.extents(1);
+    int64_t const ny = u.extents(0);
+    int64_t const nx = u.extents(1);
 
-    int64_t log2_ny = std::countr_zero(uint64_t(ny));
-    int64_t log2_nx = std::countr_zero(uint64_t(nx));
+    int64_t const log2_ny = std::countr_zero(uint64_t(ny));
+    int64_t const log2_nx = std::countr_zero(uint64_t(nx));
 
-    double hy = hy_hx[0, 0];
-    double hx = hy_hx[0, 1];
+    double const hy = hy_hx[0, 0];
+    double const hx = hy_hx[0, 1];
 
     auto u_t = u;
 
@@ -136,9 +136,9 @@ auto RK4_f(const double &t, const Array<std::complex<double>, 2> &u, const Array
 
     dft_2d(u_t, false);
 
-    double delta_kx = 2.0 * pi / (nx * hx);
-    double delta_ky = 2.0 * pi / (ny * hy);
-    double kx       = 0.0;
+    double const delta_kx = 2.0 * pi / (nx * hx);
+    double const delta_ky = 2.0 * pi / (ny * hy);
+    double       kx       = 0.0;
 
     for (int64_t i = 0; i < ny; i++) {
         for (int64_t j = 0; j < nx; j++) {
@@ -165,12 +165,12 @@ Array<double, 2> solve_KP(
 ) {
     auto sol = ic;
 
-    int64_t ny = ic.extents(0);
-    int64_t nx = ic.extents(1);
+    int64_t const ny = ic.extents(0);
+    int64_t const nx = ic.extents(1);
 
-    double hx = (xf - xi) / (nx - 1);
-    double hy = (yf - yi) / (ny - 1);
-    double ht = (tf - ti) / (nt - 1);
+    double const hx = (xf - xi) / (nx - 1);
+    double const hy = (yf - yi) / (ny - 1);
+    double const ht = (tf - ti) / (nt - 1);
 
     Array<double, 2> hy_hx(1, 2);
     hy_hx[0, 0] = hy;
@@ -187,10 +187,10 @@ Array<double, 2> solve_KP(
     Array<std::complex<double>, 2> exp_z(ic.extents());
 
     for (int64_t l = 0; l < nt - 1; l++) {
-        double delta_kx = 2.0 * pi / (nx * hx);
-        double delta_ky = 2.0 * pi / (ny * hy);
-        double kx       = 0.0;
-        double ky       = 0.0;
+        double const delta_kx = 2.0 * pi / (nx * hx);
+        double const delta_ky = 2.0 * pi / (ny * hy);
+        double       kx       = 0.0;
+        double       ky       = 0.0;
 
         for (int64_t i = 0; i < ny; i++) {
             ky = i < ny / 2 ? i * delta_ky : i * delta_ky - 2 * pi / hy;
@@ -228,7 +228,7 @@ Array<double, 2> solve_KP(
     return sol;
 }
 
-Array<Array<double, 2>, 2> solve_KP_richardson(
+auto solve_KP_richardson(
     const Array<double, 2> &ic,
     double                  ti,
     double                  tf,
@@ -240,7 +240,7 @@ Array<Array<double, 2>, 2> solve_KP_richardson(
     double                  yf,
     int64_t                 log2_ny,
     int64_t                 n_sols
-) {
+) -> Array<Array<double, 2>, 2> {
     Array<int64_t, 1> nts(n_sols);
     for (int64_t i = 0; i < nts.size(); i++)
         nts[i] = (nt - 1) * (1 << (nts.size() - i - 1)) + 1;
@@ -279,7 +279,7 @@ template <typename T> void store_snapshot(const Array<T, 2> &u, const std::strin
 // Executable
 //******************************************************************************
 
-int main() {
+auto main() -> int {
     // Input starts here
 
     double xi = 0.0;
@@ -297,24 +297,24 @@ int main() {
 
     int64_t n_sols = 1;
 
-    int64_t snapshot_step_interval = 200;
+    int64_t const snapshot_step_interval = 200;
 
-    std::string snapshot_csv_directory = "/home/dimitris/Documents/KP_Snapshots/";
+    std::string const snapshot_csv_directory = "/home/dimitris/Documents/KP_Snapshots/";
 
     // Input ends here
 
-    double hx = (xf - xi) / (nx - 1);
-    double hy = (yf - yi) / (ny - 1);
-    double ht = (tf - ti) / (nt - 1);
+    double const hx = (xf - xi) / (nx - 1);
+    double const hy = (yf - yi) / (ny - 1);
+    double const ht = (tf - ti) / (nt - 1);
 
-    int64_t n_steps = nt - 1;
+    int64_t const n_steps = nt - 1;
 
     Array<double, 2> ic(ny, nx);
     Array<double, 1> x(nx);
     Array<double, 1> y(ny);
 
-    int64_t log2_nx = std::countr_zero(uint64_t(nx));
-    int64_t log2_ny = std::countr_zero(uint64_t(ny));
+    int64_t const log2_nx = std::countr_zero(uint64_t(nx));
+    int64_t const log2_ny = std::countr_zero(uint64_t(ny));
 
     for (int64_t i = 0; i < ny; i++)
         for (int64_t j = 0; j < nx; j++) {
@@ -329,11 +329,11 @@ int main() {
     double  time_point     = ti;
     int64_t time_point_idx = 0;
 
-    auto solver_time_start = std::chrono::steady_clock::now();
+    auto const solver_time_start = std::chrono::steady_clock::now();
 
     while (true) {
-        auto   time_now         = std::chrono::steady_clock::now();
-        double solver_runtime_s = std::chrono::duration<double>(time_now - solver_time_start).count();
+        auto const time_now         = std::chrono::steady_clock::now();
+        double     solver_runtime_s = std::chrono::duration<double>(time_now - solver_time_start).count();
 
         std::print(
             "Time point {:>8} of {:>10} | t = {:>14.5e} | sol norm: {:.16e} | solver_time {:10.3f} s\n",
@@ -351,7 +351,7 @@ int main() {
         if (time_point_idx == nt - 1)
             break;
 
-        int64_t n_steps_left = nt - time_point_idx - 1;
+        int64_t const n_steps_left = nt - time_point_idx - 1;
 
         sols = solve_KP_richardson(
             sols[n_sols - 1, 0],

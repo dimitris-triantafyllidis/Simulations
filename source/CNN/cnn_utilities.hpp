@@ -1,5 +1,3 @@
-// clang-format off
-
 #ifndef CNN_UTILITIES_HPP
 #define CNN_UTILITIES_HPP
 
@@ -7,36 +5,21 @@
 
 #include <Array.hpp>
 
+class Dataset {
 
-class Dataset
-{
-
-public:
-
+  public:
     Dataset();
 
-    void load_MNIST   (const std::string &path);
-    void load_CIFAR10 (const std::string &path);
+    void load_MNIST(const std::string &path);
+    void load_CIFAR10(const std::string &path);
 
-    void get_training_batch (
-        int64_t            batch_size,
-        Array<float, 4>   &batch_images,
-        Array<int64_t, 1> &batch_labels
-    );
+    void get_training_batch(int64_t batch_size, Array<float, 4> &batch_images, Array<int64_t, 1> &batch_labels);
 
-    void get_validation_batch (
-        int64_t            batch_size,
-        Array<float, 4>   &batch_images,
-        Array<int64_t, 1> &batch_labels
-    );
+    void get_validation_batch(int64_t batch_size, Array<float, 4> &batch_images, Array<int64_t, 1> &batch_labels);
 
-    void get_test_batch (
-        int64_t            batch_size,
-        Array<float, 4>   &batch_images,
-        Array<int64_t, 1> &batch_labels
-    );
+    void get_test_batch(int64_t batch_size, Array<float, 4> &batch_images, Array<int64_t, 1> &batch_labels);
 
-    void get_batch (
+    void get_batch(
         int64_t               batch_size,
         Array<float, 4>      &batch_images,
         Array<int64_t, 1>    &batch_labels,
@@ -46,8 +29,7 @@ public:
         Array<int64_t, 1>    &dataset_permutation
     );
 
-private:
-
+  private:
     Array<char, 4> m_training_images;
     Array<char, 4> m_validation_images;
     Array<char, 4> m_test_images;
@@ -65,9 +47,6 @@ private:
     int64_t m_test_cursor;
 
     std::mt19937 m_prng;
-
 };
 
 #endif // CNN_UTILITIES_HPP
-
-// clang-format on

@@ -12,7 +12,7 @@
 
 #include <string>
 
-auto read_image(const std::string& file_path, Array<float, 3>& raster_data) -> void {
+auto read_image(const std::string &file_path, Array<float, 3> &raster_data) -> void {
     vips::VImage image =
         vips::VImage::new_from_file(file_path.c_str(), vips::VImage::option()->set("access", VIPS_ACCESS_RANDOM));
 
@@ -35,7 +35,7 @@ auto read_image(const std::string& file_path, Array<float, 3>& raster_data) -> v
     raster_data = Array<float, 3>(height, width, bands);
 
     size_t data_size = 0;
-    void*  data      = image.write_to_memory(&data_size);
+    void  *data      = image.write_to_memory(&data_size);
 
     if (data_size != raster_data.size() * sizeof(float)) {
         g_free(data);
@@ -47,13 +47,13 @@ auto read_image(const std::string& file_path, Array<float, 3>& raster_data) -> v
     g_free(data);
 }
 
-auto write_image(const std::string& file_path, const Array<float, 3>& raster_data) -> void {
+auto write_image(const std::string &file_path, const Array<float, 3> &raster_data) -> void {
     const int height = raster_data.extents(0);
     const int width  = raster_data.extents(1);
     const int bands  = raster_data.extents(2);
 
     vips::VImage image = vips::VImage::new_from_memory(
-        const_cast<float*>(raster_data.p_elements()),
+        const_cast<float *>(raster_data.p_elements()),
         raster_data.size() * sizeof(float),
         width,
         height,
@@ -68,7 +68,7 @@ auto write_image(const std::string& file_path, const Array<float, 3>& raster_dat
     image.write_to_file(file_path.c_str());
 }
 
-auto write_image_stack(const std::string& file_path, const Array<float, 4>& raster_data) -> void {
+auto write_image_stack(const std::string &file_path, const Array<float, 4> &raster_data) -> void {
 
     const int pages  = raster_data.extents(0);
     const int height = raster_data.extents(1);
@@ -79,7 +79,7 @@ auto write_image_stack(const std::string& file_path, const Array<float, 4>& rast
 
     for (int s = 0; s < pages; ++s) {
         vips::VImage page = vips::VImage::new_from_memory(
-            const_cast<float*>(&raster_data[s, 0, 0, 0]),
+            const_cast<float *>(&raster_data[s, 0, 0, 0]),
             static_cast<size_t>(height) * width * bands * sizeof(float),
             width,
             height,
@@ -99,14 +99,14 @@ auto write_image_stack(const std::string& file_path, const Array<float, 4>& rast
     stack.tiffsave(file_path.c_str(), vips::VImage::option()->set("page_height", height));
 }
 
-auto resize_image(const Array<float, 3>& image_in, Array<float, 3>& image_out, float factor_x, float factor_y) -> void {
+auto resize_image(const Array<float, 3> &image_in, Array<float, 3> &image_out, float factor_x, float factor_y) -> void {
 
     const int height = image_in.extents(0);
     const int width  = image_in.extents(1);
     const int bands  = image_in.extents(2);
 
     vips::VImage input = vips::VImage::new_from_memory(
-        const_cast<float*>(image_in.p_elements()),
+        const_cast<float *>(image_in.p_elements()),
         image_in.size() * sizeof(float),
         width,
         height,
@@ -124,7 +124,7 @@ auto resize_image(const Array<float, 3>& image_in, Array<float, 3>& image_out, f
 
     size_t output_size = 0;
 
-    void* output_data = resized.write_to_memory(&output_size);
+    void *output_data = resized.write_to_memory(&output_size);
 
     if (output_size != image_out.size() * sizeof(float)) {
         g_free(output_data);
@@ -136,7 +136,7 @@ auto resize_image(const Array<float, 3>& image_in, Array<float, 3>& image_out, f
     g_free(output_data);
 }
 
-template <typename A> auto entropy(const A& probability_distribution) -> float {
+template <typename A> auto entropy(const A &probability_distribution) -> float {
     float entropy = 0.0;
 
     for (int64_t i = 0; i < probability_distribution.size(); i++) {
@@ -148,7 +148,7 @@ template <typename A> auto entropy(const A& probability_distribution) -> float {
 }
 
 auto get_points_on_circle(
-    const Extents<3>& image_extents, int64_t cx, int64_t cy, int64_t r, std::vector<Extents<3>>& points
+    const Extents<3> &image_extents, int64_t cx, int64_t cy, int64_t r, std::vector<Extents<3>> &points
 ) -> void {
     points.clear();
 
@@ -259,7 +259,7 @@ auto get_points_on_circle(
     }
 }
 
-auto cross_correlation(const Array<float, 3>& image_in, const Array<float, 3>& kernel) -> Array<float, 3> {
+auto cross_correlation(const Array<float, 3> &image_in, const Array<float, 3> &kernel) -> Array<float, 3> {
     if (!(kernel.extents(0) <= image_in.extents(0)) || !(kernel.extents(1) <= image_in.extents(1)) ||
         !(kernel.extents(2) <= image_in.extents(2))) {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
@@ -287,7 +287,7 @@ auto cross_correlation(const Array<float, 3>& image_in, const Array<float, 3>& k
 }
 
 auto make_gaussian(
-    const float& sigma_x, const float& sigma_y, const float& theta, const int64_t& k_x, const int64_t& k_y
+    const float &sigma_x, const float &sigma_y, const float &theta, const int64_t &k_x, const int64_t &k_y
 ) -> Array<float, 3> {
     if (!(k_x >= 0) || !(k_y >= 0) || sigma_x > 0 || sigma_y > 0) {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
@@ -332,10 +332,10 @@ auto make_sobel_3x3_y() -> Array<float, 3> {
 }
 
 auto compute_gradient_magnitude_direction(
-    const Array<float, 3>& grad_x,
-    const Array<float, 3>& grad_y,
-    Array<float, 3>&       grad_magnitude,
-    Array<float, 3>&       grad_direction
+    const Array<float, 3> &grad_x,
+    const Array<float, 3> &grad_y,
+    Array<float, 3>       &grad_magnitude,
+    Array<float, 3>       &grad_direction
 ) -> void {
     if (!(grad_x.extents() == grad_y.extents())) {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
@@ -366,7 +366,7 @@ auto compute_gradient_magnitude_direction(
     }
 }
 
-auto canny_non_maximum_suppression(const Array<float, 3>& grad_magnitude, const Array<float, 3>& grad_direction)
+auto canny_non_maximum_suppression(const Array<float, 3> &grad_magnitude, const Array<float, 3> &grad_direction)
     -> Array<float, 3> {
 
     if (!(grad_magnitude.extents() == grad_direction.extents())) {
@@ -427,7 +427,7 @@ auto canny_non_maximum_suppression(const Array<float, 3>& grad_magnitude, const 
     return out;
 }
 
-auto canny_double_threshold_classify(const Array<float, 3>& in, float threshold_low, float threshold_high)
+auto canny_double_threshold_classify(const Array<float, 3> &in, float threshold_low, float threshold_high)
     -> Array<float, 3> {
     auto out = in;
     for (int64_t i = 0; i < out.extents(0); i++) {
@@ -445,7 +445,7 @@ auto canny_double_threshold_classify(const Array<float, 3>& in, float threshold_
     return out;
 }
 
-auto track_edge(Array<float, 3>& in, int64_t i, int64_t j, int64_t k) -> void {
+auto track_edge(Array<float, 3> &in, int64_t i, int64_t j, int64_t k) -> void {
 
     std::vector<std::array<int64_t, 2>> worklist;
     worklist.push_back({i, j});
@@ -471,7 +471,7 @@ auto track_edge(Array<float, 3>& in, int64_t i, int64_t j, int64_t k) -> void {
     }
 }
 
-auto canny_resolve_weak_pixels(const Array<float, 3>& in) -> Array<float, 3> {
+auto canny_resolve_weak_pixels(const Array<float, 3> &in) -> Array<float, 3> {
 
     auto out = in;
     for (int64_t i = 0; i < out.extents(0); i++)
@@ -491,7 +491,7 @@ auto canny_resolve_weak_pixels(const Array<float, 3>& in) -> Array<float, 3> {
     return out;
 }
 
-template <typename A> auto normalize_to_range(A& raster_data, float min, float max) -> void {
+template <typename A> auto normalize_to_range(A &raster_data, float min, float max) -> void {
 
     if (raster_data.size() == 0) {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
@@ -514,7 +514,7 @@ template <typename A> auto normalize_to_range(A& raster_data, float min, float m
     }
 }
 
-auto canny(const Array<float, 3>& input, const float& threshold_low, const float& threshold_high) -> Array<float, 3> {
+auto canny(const Array<float, 3> &input, const float &threshold_low, const float &threshold_high) -> Array<float, 3> {
 
     Array<float, 3> input_grad_x = cross_correlation(input, make_sobel_3x3_x());
     Array<float, 3> input_grad_y = cross_correlation(input, make_sobel_3x3_y());
@@ -536,7 +536,7 @@ auto canny(const Array<float, 3>& input, const float& threshold_low, const float
 }
 
 auto hough_transform_line(
-    const Array<float, 3>& in,
+    const Array<float, 3> &in,
     double                 theta_i,
     double                 theta_f,
     int64_t                theta_bin_count,
@@ -582,7 +582,7 @@ auto hough_transform_line(
 }
 
 auto hough_transform_circle(
-    const Array<float, 3>& in,
+    const Array<float, 3> &in,
     double                 r_i,
     double                 r_f,
     int64_t                r_bin_count,
@@ -631,7 +631,7 @@ auto hough_transform_circle(
 }
 
 auto compute_sequence_of_mean_intensities_on_homocentric_circles(
-    const Array<float, 3>& image, const int64_t& cx, const int64_t& cy, const int64_t& r_min, const int64_t& r_max
+    const Array<float, 3> &image, const int64_t &cx, const int64_t &cy, const int64_t &r_min, const int64_t &r_max
 ) -> Array<float, 1> {
     if (!(r_min < r_max)) {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
@@ -645,7 +645,7 @@ auto compute_sequence_of_mean_intensities_on_homocentric_circles(
         float intensity_sum = 0.0;
         get_points_on_circle(image.extents(), cx, cy, r, points_at_r);
 
-        for (auto& point : points_at_r) {
+        for (auto &point : points_at_r) {
             intensity_sum += image[point];
         }
         mean_intensity_per_r[r - r_min] = intensity_sum / (points_at_r.size() * image.extents(2));
@@ -655,7 +655,7 @@ auto compute_sequence_of_mean_intensities_on_homocentric_circles(
 }
 
 auto locate_circle_center(
-    const Array<float, 3>& image,
+    const Array<float, 3> &image,
     const int64_t          x_min,
     const int64_t          y_min,
     const int64_t          x_max,
@@ -677,11 +677,11 @@ auto locate_circle_center(
 
             float mean_intensity_per_r_sum = 0.0;
 
-            for (auto& mean_intensity : mean_intensity_per_r) {
+            for (auto &mean_intensity : mean_intensity_per_r) {
                 mean_intensity_per_r_sum += mean_intensity;
             }
 
-            for (auto& mean_intensity : mean_intensity_per_r) {
+            for (auto &mean_intensity : mean_intensity_per_r) {
                 mean_intensity /= mean_intensity_per_r_sum;
             }
 

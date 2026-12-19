@@ -10,7 +10,7 @@
 #include <stdexcept>
 #include <string>
 
-auto main(int argc, char** argv) -> int {
+auto main(int argc, char **argv) -> int {
     if (VIPS_INIT(argv[0])) {
         vips_error_exit(nullptr);
     }
@@ -33,12 +33,12 @@ auto main(int argc, char** argv) -> int {
         write_image(output_file, output_image);
 
         std::println("Saved image: {}", output_file);
-    } catch (const vips::VError& e) {
+    } catch (const vips::VError &e) {
         std::println(std::cerr, "libvips error: {}", e.what());
         vips_error_clear();
         vips_shutdown();
         return 1;
-    } catch (const std::exception& e) {
+    } catch (const std::exception &e) {
         std::println(std::cerr, "Error: {}", e.what());
         vips_shutdown();
         return 1;

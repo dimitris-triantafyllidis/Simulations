@@ -14,28 +14,28 @@ template <typename T> class Vector3 {
   public:
     Vector3() = default;
 
-    Vector3(const T& e0, const T& e1, const T& e2);
+    Vector3(const T &e0, const T &e1, const T &e2);
 
-    template <typename T1> Vector3(const Vector3<T1>& other);
+    template <typename T1> Vector3(const Vector3<T1> &other);
 
-    template <typename T1> auto operator=(const Vector3<T1>& other) -> Vector3<T>&;
+    template <typename T1> auto operator=(const Vector3<T1> &other) -> Vector3<T> &;
 
-    auto operator[](const std::size_t& i) const -> const T&;
-    auto operator[](const std::size_t& i) -> T&;
+    auto operator[](const std::size_t &i) const -> const T &;
+    auto operator[](const std::size_t &i) -> T &;
 
-    template <typename T1> friend auto operator+(const Vector3<T1>& v1, const Vector3<T1>& v2) -> Vector3<T1>;
-    template <typename T1> friend auto operator-(const Vector3<T1>& v1, const Vector3<T1>& v2) -> Vector3<T1>;
-    template <typename T1> friend auto operator-(const Vector3<T1>& v) -> Vector3<T1>;
-    template <typename T1> friend auto operator*(const Vector3<T1>& v, const T1& a) -> Vector3<T1>;
-    template <typename T1> friend auto operator*(const T1& a, const Vector3<T1>& v) -> Vector3<T1>;
-    template <typename T1> friend auto operator/(const Vector3<T1>& v, const T1& a) -> Vector3<T1>;
-    template <typename T1> friend auto dot(const Vector3<T1>& v1, const Vector3<T1>& v2) -> T1;
-    template <typename T1> friend auto cross(const Vector3<T1>& v1, const Vector3<T1>& v2) -> Vector3<T1>;
+    template <typename T1> friend auto operator+(const Vector3<T1> &v1, const Vector3<T1> &v2) -> Vector3<T1>;
+    template <typename T1> friend auto operator-(const Vector3<T1> &v1, const Vector3<T1> &v2) -> Vector3<T1>;
+    template <typename T1> friend auto operator-(const Vector3<T1> &v) -> Vector3<T1>;
+    template <typename T1> friend auto operator*(const Vector3<T1> &v, const T1 &a) -> Vector3<T1>;
+    template <typename T1> friend auto operator*(const T1 &a, const Vector3<T1> &v) -> Vector3<T1>;
+    template <typename T1> friend auto operator/(const Vector3<T1> &v, const T1 &a) -> Vector3<T1>;
+    template <typename T1> friend auto dot(const Vector3<T1> &v1, const Vector3<T1> &v2) -> T1;
+    template <typename T1> friend auto cross(const Vector3<T1> &v1, const Vector3<T1> &v2) -> Vector3<T1>;
 
-    auto operator+=(const Vector3<T>& v) -> Vector3<T>&;
-    auto operator-=(const Vector3<T>& v) -> Vector3<T>&;
-    auto operator*=(const T& a) -> Vector3<T>&;
-    auto operator/=(const T& a) -> Vector3<T>&;
+    auto operator+=(const Vector3<T> &v) -> Vector3<T> &;
+    auto operator-=(const Vector3<T> &v) -> Vector3<T> &;
+    auto operator*=(const T &a) -> Vector3<T> &;
+    auto operator/=(const T &a) -> Vector3<T> &;
 
     auto length() const -> T;
     auto length_sq() const -> T;
@@ -44,90 +44,90 @@ template <typename T> class Vector3 {
     T e[3];
 };
 
-template <typename T> Vector3<T>::Vector3(const T& e0, const T& e1, const T& e2) {
+template <typename T> Vector3<T>::Vector3(const T &e0, const T &e1, const T &e2) {
     e[0] = e0;
     e[1] = e1;
     e[2] = e2;
 }
 
-template <typename T> template <typename T1> Vector3<T>::Vector3(const Vector3<T1>& other) {
+template <typename T> template <typename T1> Vector3<T>::Vector3(const Vector3<T1> &other) {
     e[0] = other[0];
     e[1] = other[1];
     e[2] = other[2];
 }
 
-template <typename T> template <typename T1> auto Vector3<T>::operator=(const Vector3<T1>& other) -> Vector3<T>& {
+template <typename T> template <typename T1> auto Vector3<T>::operator=(const Vector3<T1> &other) -> Vector3<T> & {
     e[0] = other[0];
     e[1] = other[1];
     e[2] = other[2];
     return *this;
 }
 
-template <typename T> auto Vector3<T>::operator[](const std::size_t& i) const -> const T& {
+template <typename T> auto Vector3<T>::operator[](const std::size_t &i) const -> const T & {
     return e[i];
 }
 
-template <typename T> auto Vector3<T>::operator[](const std::size_t& i) -> T& {
+template <typename T> auto Vector3<T>::operator[](const std::size_t &i) -> T & {
     return e[i];
 }
 
-template <typename T> auto operator+(const Vector3<T>& v1, const Vector3<T>& v2) -> Vector3<T> {
+template <typename T> auto operator+(const Vector3<T> &v1, const Vector3<T> &v2) -> Vector3<T> {
     return Vector3<T>(v1.e[0] + v2.e[0], v1.e[1] + v2.e[1], v1.e[2] + v2.e[2]);
 }
 
-template <typename T> auto operator-(const Vector3<T>& v1, const Vector3<T>& v2) -> Vector3<T> {
+template <typename T> auto operator-(const Vector3<T> &v1, const Vector3<T> &v2) -> Vector3<T> {
     return Vector3<T>(v1.e[0] - v2.e[0], v1.e[1] - v2.e[1], v1.e[2] - v2.e[2]);
 }
 
-template <typename T> auto operator*(const Vector3<T>& v, const T& a) -> Vector3<T> {
+template <typename T> auto operator*(const Vector3<T> &v, const T &a) -> Vector3<T> {
     return Vector3<T>(v.e[0] * a, v.e[1] * a, v.e[2] * a);
 }
 
-template <typename T> auto operator*(const T& a, const Vector3<T>& v) -> Vector3<T> {
+template <typename T> auto operator*(const T &a, const Vector3<T> &v) -> Vector3<T> {
     return Vector3<T>(v.e[0] * a, v.e[1] * a, v.e[2] * a);
 }
 
-template <typename T> auto operator/(const Vector3<T>& v, const T& a) -> Vector3<T> {
+template <typename T> auto operator/(const Vector3<T> &v, const T &a) -> Vector3<T> {
     return Vector3<T>(v.e[0] / a, v.e[1] / a, v.e[2] / a);
 }
 
-template <typename T> auto Vector3<T>::operator+=(const Vector3<T>& v) -> Vector3<T>& {
+template <typename T> auto Vector3<T>::operator+=(const Vector3<T> &v) -> Vector3<T> & {
     e[0] += v.e[0];
     e[1] += v.e[1];
     e[2] += v.e[2];
     return *this;
 }
 
-template <typename T> auto Vector3<T>::operator-=(const Vector3<T>& v) -> Vector3<T>& {
+template <typename T> auto Vector3<T>::operator-=(const Vector3<T> &v) -> Vector3<T> & {
     e[0] -= v.e[0];
     e[1] -= v.e[1];
     e[2] -= v.e[2];
     return *this;
 }
 
-template <typename T> auto operator-(const Vector3<T>& v) -> Vector3<T> {
+template <typename T> auto operator-(const Vector3<T> &v) -> Vector3<T> {
     return Vector3<T>(-v.e[0], -v.e[1], -v.e[2]);
 }
 
-template <typename T> auto Vector3<T>::operator*=(const T& a) -> Vector3<T>& {
+template <typename T> auto Vector3<T>::operator*=(const T &a) -> Vector3<T> & {
     e[0] *= a;
     e[1] *= a;
     e[2] *= a;
     return *this;
 }
 
-template <typename T> auto Vector3<T>::operator/=(const T& a) -> Vector3<T>& {
+template <typename T> auto Vector3<T>::operator/=(const T &a) -> Vector3<T> & {
     e[0] /= a;
     e[1] /= a;
     e[2] /= a;
     return *this;
 }
 
-template <typename T> auto dot(const Vector3<T>& v1, const Vector3<T>& v2) -> T {
+template <typename T> auto dot(const Vector3<T> &v1, const Vector3<T> &v2) -> T {
     return v1.e[0] * v2.e[0] + v1.e[1] * v2.e[1] + v1.e[2] * v2.e[2];
 }
 
-template <typename T> auto cross(const Vector3<T>& v1, const Vector3<T>& v2) -> Vector3<T> {
+template <typename T> auto cross(const Vector3<T> &v1, const Vector3<T> &v2) -> Vector3<T> {
     return Vector3<T>(
         v1.e[1] * v2.e[2] - v1.e[2] * v2.e[1],
         -v1.e[0] * v2.e[2] + v1.e[2] * v2.e[0],
@@ -148,7 +148,7 @@ using Vector3f = Vector3<float>;
 
 constexpr double lennard_jones_cutoff_distance = 2.5;
 
-auto compute_energy(const Vector3d& r1, const Vector3d& r2) -> double {
+auto compute_energy(const Vector3d &r1, const Vector3d &r2) -> double {
     double dist_pow_2 = (r1 - r2).length_sq();
     if (dist_pow_2 <= lennard_jones_cutoff_distance * lennard_jones_cutoff_distance) {
         double dist_pow_6  = dist_pow_2 * dist_pow_2 * dist_pow_2;
@@ -162,7 +162,7 @@ auto compute_energy(const Vector3d& r1, const Vector3d& r2) -> double {
     }
 }
 
-auto compute_force(const Vector3d& r1, const Vector3d& r2) -> std::tuple<Vector3d, double> {
+auto compute_force(const Vector3d &r1, const Vector3d &r2) -> std::tuple<Vector3d, double> {
     Vector3d v21  = r1 - r2;
     double   dist = v21.length();
     if (dist <= lennard_jones_cutoff_distance) {
@@ -179,7 +179,7 @@ auto compute_force(const Vector3d& r1, const Vector3d& r2) -> std::tuple<Vector3
     }
 }
 
-auto compute_force_energy(const Vector3d& r1, const Vector3d& r2) -> std::tuple<Vector3d, double, double, double> {
+auto compute_force_energy(const Vector3d &r1, const Vector3d &r2) -> std::tuple<Vector3d, double, double, double> {
 
     Vector3d v21  = r1 - r2;
     double   dist = v21.length();
@@ -236,15 +236,15 @@ class DataProcessor {
     auto compute_potential_energy_per_particle() -> double;
     auto compute_kinetic_energy_per_particle() -> double;
     auto compute_pressure() -> double;
-    auto compute_msd(const std::size_t& delta_snaps) -> double;
-    auto compute_vacf(const std::size_t& delta_snaps) -> double;
+    auto compute_msd(const std::size_t &delta_snaps) -> double;
+    auto compute_vacf(const std::size_t &delta_snaps) -> double;
 
     void clear();
 };
 
 auto DataProcessor::compute_temperature() -> double {
     double avg = 0.0;
-    for (const auto& t : temp) {
+    for (const auto &t : temp) {
         avg += t;
     }
     return avg / temp.size();
@@ -252,7 +252,7 @@ auto DataProcessor::compute_temperature() -> double {
 
 auto DataProcessor::compute_potential_energy_per_particle() -> double {
     double avg = 0.0;
-    for (const auto& p : e_p) {
+    for (const auto &p : e_p) {
         avg += p;
     }
     return avg / (e_p.size() * n);
@@ -260,7 +260,7 @@ auto DataProcessor::compute_potential_energy_per_particle() -> double {
 
 auto DataProcessor::compute_kinetic_energy_per_particle() -> double {
     double avg = 0.0;
-    for (const auto& k : e_k) {
+    for (const auto &k : e_k) {
         avg += k;
     }
     return avg / (e_k.size() * n);
@@ -268,7 +268,7 @@ auto DataProcessor::compute_kinetic_energy_per_particle() -> double {
 
 auto DataProcessor::compute_pressure() -> double {
     double avg = 0.0;
-    for (const auto& p : pres) {
+    for (const auto &p : pres) {
         avg += p;
     }
     return avg / pres.size();
@@ -288,7 +288,7 @@ auto DataProcessor::compute_cv_per_particle() -> double {
     return (avg2 - avg1 * avg1) / (t * t * n);
 }
 
-auto DataProcessor::compute_msd(const std::size_t& delta_snaps) -> double {
+auto DataProcessor::compute_msd(const std::size_t &delta_snaps) -> double {
     double avg = 0.0;
     for (std::size_t i = 0; i < r.size() - delta_snaps; i++) {
         for (std::size_t j = 0; j < n; j++) {
@@ -298,7 +298,7 @@ auto DataProcessor::compute_msd(const std::size_t& delta_snaps) -> double {
     return avg / (n * (r.size() - delta_snaps));
 }
 
-auto DataProcessor::compute_vacf(const std::size_t& delta_snaps) -> double {
+auto DataProcessor::compute_vacf(const std::size_t &delta_snaps) -> double {
     double avg = 0.0;
     for (std::size_t i = 0; i < v.size() - delta_snaps; i++) {
         for (std::size_t j = 0; j < n; j++) {
@@ -320,7 +320,7 @@ void DataProcessor::clear() {
 class SimulationBox {
 
   public:
-    SimulationBox(const std::size_t& n, const double& a_edge_length, const double& a_temperature_sp);
+    SimulationBox(const std::size_t &n, const double &a_edge_length, const double &a_temperature_sp);
 
     auto compute_cm_velocity() -> Vector3d;
     void freeze_cm_translation();
@@ -328,13 +328,13 @@ class SimulationBox {
     auto compute_temperature() -> double;
     void control_temperature();
 
-    void wrap_particle_position(const std::size_t& idx);
+    void wrap_particle_position(const std::size_t &idx);
 
-    auto get_nearest_image(const std::size_t& i, const std::size_t& j) -> Vector3d;
+    auto get_nearest_image(const std::size_t &i, const std::size_t &j) -> Vector3d;
 
     void update_neighbour_info();
 
-    auto compute_particle_force_energy(const std::size_t& i) -> std::tuple<Vector3d, double, double>;
+    auto compute_particle_force_energy(const std::size_t &i) -> std::tuple<Vector3d, double, double>;
 
     void initialize_particle_positions();
     void velocity_verlet_step();
@@ -357,7 +357,7 @@ class SimulationBox {
     std::mt19937          prng;
 };
 
-SimulationBox::SimulationBox(const std::size_t& n, const double& a_edge_length, const double& a_temperature_sp)
+SimulationBox::SimulationBox(const std::size_t &n, const double &a_edge_length, const double &a_temperature_sp)
     : particles(n),
       edge_length(a_edge_length),
       volume(a_edge_length * a_edge_length * a_edge_length),
@@ -417,7 +417,7 @@ void SimulationBox::control_temperature() {
     }
 }
 
-void SimulationBox::wrap_particle_position(const std::size_t& idx) {
+void SimulationBox::wrap_particle_position(const std::size_t &idx) {
     for (int k = 0; k < 3; k++) {
         if (particles[idx].r[k] >= edge_length) {
             particles[idx].r[k] -= edge_length;
@@ -429,7 +429,7 @@ void SimulationBox::wrap_particle_position(const std::size_t& idx) {
     }
 }
 
-auto SimulationBox::get_nearest_image(const std::size_t& i, const std::size_t& j) -> Vector3d {
+auto SimulationBox::get_nearest_image(const std::size_t &i, const std::size_t &j) -> Vector3d {
     Vector3d nimg = particles[j].r;
 
     for (int k = 0; k < 3; k++) {
@@ -664,7 +664,7 @@ void SimulationBox::velocity_verlet_step() {
     if ((step_cnt % data_proc.snapshot_dist) == 0) {
         data_proc.r.emplace_back();
         data_proc.v.emplace_back();
-        for (auto& particle : particles) {
+        for (auto &particle : particles) {
             Vector3d unwrapped_r(
                 particle.r[0] + edge_length * particle.box_idcs[0],
                 particle.r[1] + edge_length * particle.box_idcs[1],

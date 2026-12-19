@@ -41,7 +41,7 @@ AlignTrailingComments:
 AlignEscapedNewlines: Left
 AlignOperands: Align
 
-PointerAlignment: Left
+PointerAlignment: Right
 DerivePointerAlignment: false
 ReferenceAlignment: Pointer
 
@@ -56,3 +56,5 @@ SortIncludes: CaseSensitive
 
 BreakConstructorInitializers: BeforeColon
 PackConstructorInitializers: Never
+
+IndentAccessModifiers: false

@@ -241,28 +241,14 @@ void cross_correlation (
     Array<float, 4> &output
 )
 {
-    if (
-        !(
-            input.extents(0) == input_extents[0] &&
-            input.extents(1) == input_extents[1] &&
-            input.extents(2) == input_extents[2] &&
-            input.extents(3) == input_extents[3]
-        )
-    )
+    if (input.extents() != input_extents)
     {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }
 
     auto output_extents_computed = cross_correlation_output_extents(input_extents, f, d, s, n);
 
-    if (
-        !(
-            output.extents(0) == output_extents_computed[0] &&
-            output.extents(1) == output_extents_computed[1] &&
-            output.extents(2) == output_extents_computed[2] &&
-            output.extents(3) == output_extents_computed[3]
-        )
-    )
+    if (output.extents() != output_extents_computed)
     {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }
@@ -313,28 +299,14 @@ void cross_correlation_gradient (
     Array<float, 1> &b_gradient
 )
 {
-    if (
-        !(
-            input.extents(0) == input_extents[0] &&
-            input.extents(1) == input_extents[1] &&
-            input.extents(2) == input_extents[2] &&
-            input.extents(3) == input_extents[3]
-        )
-    )
+    if (input.extents() != input_extents)
     {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }
 
     auto output_extents_computed = cross_correlation_output_extents(input_extents, f, d, s, n);
 
-    if (
-        !(
-            output.extents(0) == output_extents_computed[0] &&
-            output.extents(1) == output_extents_computed[1] &&
-            output.extents(2) == output_extents_computed[2] &&
-            output.extents(3) == output_extents_computed[3]
-        )
-    )
+    if (output.extents() != output_extents_computed)
     {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }
@@ -344,14 +316,7 @@ void cross_correlation_gradient (
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }
 
-    if (
-        !(
-            input_gradient.extents(0) == input_extents[0] &&
-            input_gradient.extents(1) == input_extents[1] &&
-            input_gradient.extents(2) == input_extents[2] &&
-            input_gradient.extents(3) == input_extents[3]
-        )
-    )
+    if (input_gradient.extents() != input_extents)
     {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }

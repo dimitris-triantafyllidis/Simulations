@@ -124,10 +124,10 @@ void dropout_gradient (
     Array<float, 4> &input_gradient
 );
 
-float classification_accuracy (
+auto classification_accuracy (
     const Array<float, 4> &predictions,
     const Array<int64_t, 1> &labels
-);
+) -> float;
 
 template<int64_t D>
 void gradient_descent_step_momentum (

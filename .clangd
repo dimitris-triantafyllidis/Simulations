@@ -8,11 +8,16 @@ Diagnostics:
     readability-misleading-indentation
   ]
   ClangTidy:
+    FastCheckFilter: None
     CheckOptions:
       modernize-use-nullptr.NullMacros: 'NULL'
     Add: [
       modernize-*,
       performance-*
+      bug-prone-*
+      clang-analyzer-*
+      cppcoreguidelines-*
+      misc-const-correctness
     ]
     Remove: [
       modernize-use-nodiscard,

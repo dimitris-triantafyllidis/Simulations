@@ -158,11 +158,11 @@ auto get_points_on_circle(
     int64_t y = r;
     int64_t d = 1 - r;
 
-    auto clip_test = [&](int64_t x, int64_t y) {
+    auto clip_test = [&](int64_t x, int64_t y) -> bool {
         return !(x < 0 || x > image_extents[1] - 1 || y < 0 || y > image_extents[0] - 1);
     };
 
-    auto plot_8 = [&](int64_t x, int64_t y, int64_t c) {
+    auto plot_8 = [&](int64_t x, int64_t y, int64_t c) -> void {
         if (!needs_clipping) {
             points.push_back({cy + y, cx + x, c});
             points.push_back({cy + y, cx - x, c});

@@ -9,6 +9,6 @@
 
 constexpr auto g_batch_size = 100;
 
-int main() {
+auto main() -> int {
     return 0;
 }

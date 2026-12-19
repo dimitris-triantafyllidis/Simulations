@@ -588,10 +588,10 @@ void dropout_gradient (
         input_gradient.p_elements()[i] = mask.p_elements()[i] ? output_gradient.p_elements()[i] / p : 0.0;
 }
 
-float classification_accuracy (
+auto classification_accuracy (
     const Array<float, 2> &predictions,
     const Array<int64_t, 1> &labels
-)
+) -> float
 {
     if (!(predictions.extents(0) == labels.extents(0)))
     {

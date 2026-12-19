@@ -16,21 +16,18 @@ auto main(int argc, char *const *argv) -> int {
     }
 
     try {
-        const std::string input_file = "/home/dimitris/Downloads/diagonal.jpeg";
-
+        const std::string input_file  = "/home/dimitris/Downloads/line1.jpeg";
         const std::string output_file = "/home/dimitris/Downloads/output.png";
 
-        Array<float, 3> input_image;
-
-        read_image(input_file, input_image);
+        auto [input_image, color_profile] = read_image(input_file);
 
         std::println("Loaded image: {} x {}", input_image.extents(1), input_image.extents(0));
 
         Array<float, 3> output_image = input_image;
 
-        output_image = hough_transform_line(output_image, 0, std::numbers::pi, 100, -100, 100, 100);
+        output_image = hough_transform_line(output_image, -1, std::numbers::pi, 100, -100, 100, 100);
 
-        write_image(output_file, output_image);
+        write_image(output_file, output_image, color_profile);
 
         std::println("Saved image: {}", output_file);
     } catch (const vips::VError &e) {

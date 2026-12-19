@@ -12,13 +12,25 @@
 
 #include <string>
 
-auto read_image(const std::string &file_path, Array<float, 3> &raster_data) -> void {
+struct ColorProfile {
+    std::vector<std::uint8_t> icc_data;
+};
+
+auto read_image(const std::string &file_path) -> std::tuple<Array<float, 3>, ColorProfile> {
     vips::VImage image =
         vips::VImage::new_from_file(file_path.c_str(), vips::VImage::option()->set("access", VIPS_ACCESS_RANDOM));
 
-    image = image.icc_import(
-        vips::VImage::option()->set("pcs", VIPS_PCS_XYZ)->set("embedded", true)->set("input_profile", "srgb")
-    );
+    ColorProfile source_profile;
+
+    if (image.get_typeof(VIPS_META_ICC_NAME) != 0) {
+        size_t      profile_size  = 0;
+        const void *profile_data  = image.get_blob(VIPS_META_ICC_NAME, &profile_size);
+        const auto *profile_begin = static_cast<const std::uint8_t *>(profile_data);
+        source_profile.icc_data.assign(profile_begin, profile_begin + profile_size);
+        image = image.icc_import(vips::VImage::option()->set("pcs", VIPS_PCS_XYZ)->set("embedded", true));
+    } else {
+        image = image.icc_import(vips::VImage::option()->set("pcs", VIPS_PCS_XYZ)->set("input_profile", "srgb"));
+    }
 
     image = image.XYZ2scRGB();
 
@@ -32,7 +44,7 @@ auto read_image(const std::string &file_path, Array<float, 3> &raster_data) -> v
     const int width  = image.width();
     const int bands  = image.bands();
 
-    raster_data = Array<float, 3>(height, width, bands);
+    Array<float, 3> raster_data(height, width, bands);
 
     size_t data_size = 0;
     void  *data      = image.write_to_memory(&data_size);
@@ -45,9 +57,13 @@ auto read_image(const std::string &file_path, Array<float, 3> &raster_data) -> v
     std::memcpy(raster_data.p_elements(), data, data_size);
 
     g_free(data);
+
+    return {std::move(raster_data), std::move(source_profile)};
 }
 
-auto write_image(const std::string &file_path, const Array<float, 3> &raster_data) -> void {
+auto write_image(const std::string &file_path, const Array<float, 3> &raster_data, const ColorProfile &target_profile)
+    -> void {
+
     const int height = raster_data.extents(0);
     const int width  = raster_data.extents(1);
     const int bands  = raster_data.extents(2);
@@ -63,13 +79,35 @@ auto write_image(const std::string &file_path, const Array<float, 3> &raster_dat
 
     image = image.copy(vips::VImage::option()->set("interpretation", VIPS_INTERPRETATION_scRGB));
     image = image.flip(VIPS_DIRECTION_VERTICAL);
-    image = image.scRGB2sRGB();
+    image = image.scRGB2XYZ();
+
+    if (target_profile.icc_data.empty()) {
+        image = image.icc_export(
+            vips::VImage::option()->set("pcs", VIPS_PCS_XYZ)->set("output_profile", "srgb")->set("depth", 8)
+        );
+    } else {
+        const size_t profile_size = target_profile.icc_data.size();
+        void        *profile_copy = g_malloc(profile_size);
+
+        std::memcpy(profile_copy, target_profile.icc_data.data(), profile_size);
+
+        image.set(
+            VIPS_META_ICC_NAME,
+            [](void *data, void *) -> int {
+                g_free(data);
+                return 0;
+            },
+            profile_copy,
+            profile_size
+        );
+    }
 
     image.write_to_file(file_path.c_str());
 }
 
-auto write_image_stack(const std::string &file_path, const Array<float, 4> &raster_data) -> void {
-
+auto write_image_stack(
+    const std::string &file_path, const Array<float, 4> &raster_data, const ColorProfile &target_profile
+) -> void {
     const int pages  = raster_data.extents(0);
     const int height = raster_data.extents(1);
     const int width  = raster_data.extents(2);
@@ -96,6 +134,34 @@ auto write_image_stack(const std::string &file_path, const Array<float, 4> &rast
         }
     }
 
+    stack = stack.copy(vips::VImage::option()->set("interpretation", VIPS_INTERPRETATION_scRGB));
+
+    stack = stack.scRGB2XYZ();
+
+    if (target_profile.icc_data.empty()) {
+        stack = stack.icc_export(
+            vips::VImage::option()->set("pcs", VIPS_PCS_XYZ)->set("output_profile", "srgb")->set("depth", 8)
+        );
+    } else {
+        const size_t profile_size = target_profile.icc_data.size();
+
+        void *profile_copy = g_malloc(profile_size);
+
+        std::memcpy(profile_copy, target_profile.icc_data.data(), profile_size);
+
+        stack.set(
+            VIPS_META_ICC_NAME,
+            [](void *data, void *) -> int {
+                g_free(data);
+                return 0;
+            },
+            profile_copy,
+            profile_size
+        );
+
+        stack = stack.icc_export(vips::VImage::option()->set("pcs", VIPS_PCS_XYZ)->set("depth", 8));
+    }
+
     stack.tiffsave(file_path.c_str(), vips::VImage::option()->set("page_height", height));
 }
 
@@ -114,17 +180,20 @@ auto resize_image(const Array<float, 3> &image_in, Array<float, 3> &image_out, f
         VIPS_FORMAT_FLOAT
     );
 
+    vips::VImage const working_image =
+        input.copy(vips::VImage::option()->set("interpretation", VIPS_INTERPRETATION_scRGB));
+
     const int output_height = static_cast<int>(std::round(height * factor_y));
     const int output_width  = static_cast<int>(std::round(width * factor_x));
 
     image_out = Array<float, 3>(output_height, output_width, bands);
 
-    vips::VImage const resized =
-        input.resize(factor_x, vips::VImage::option()->set("vscale", factor_y)->set("kernel", VIPS_KERNEL_LINEAR));
+    vips::VImage const resized = working_image.resize(
+        factor_x, vips::VImage::option()->set("vscale", factor_y)->set("kernel", VIPS_KERNEL_LINEAR)
+    );
 
     size_t output_size = 0;
-
-    void *output_data = resized.write_to_memory(&output_size);
+    void  *output_data = resized.write_to_memory(&output_size);
 
     if (output_size != image_out.size() * sizeof(float)) {
         g_free(output_data);
@@ -135,7 +204,6 @@ auto resize_image(const Array<float, 3> &image_in, Array<float, 3> &image_out, f
 
     g_free(output_data);
 }
-
 template <typename A> auto entropy(const A &probability_distribution) -> float {
     float entropy = 0.0;
 

@@ -105,7 +105,7 @@ auto resize_image(const Array<float, 3> &image_in, Array<float, 3> &image_out, f
     const int width  = image_in.extents(1);
     const int bands  = image_in.extents(2);
 
-    vips::VImage input = vips::VImage::new_from_memory(
+    vips::VImage const input = vips::VImage::new_from_memory(
         const_cast<float *>(image_in.p_elements()),
         image_in.size() * sizeof(float),
         width,
@@ -119,7 +119,7 @@ auto resize_image(const Array<float, 3> &image_in, Array<float, 3> &image_out, f
 
     image_out = Array<float, 3>(output_height, output_width, bands);
 
-    vips::VImage resized =
+    vips::VImage const resized =
         input.resize(factor_x, vips::VImage::option()->set("vscale", factor_y)->set("kernel", VIPS_KERNEL_LINEAR));
 
     size_t output_size = 0;
@@ -162,7 +162,7 @@ auto get_points_on_circle(
         return !(x < 0 || x > image_extents[1] - 1 || y < 0 || y > image_extents[0] - 1);
     };
 
-    auto plot_8 = [&](int64_t x, int64_t y, int64_t c) -> void {
+    auto const plot_8 = [&](int64_t x, int64_t y, int64_t c) -> void {
         if (!needs_clipping) {
             points.push_back({cy + y, cx + x, c});
             points.push_back({cy + y, cx - x, c});
@@ -192,7 +192,7 @@ auto get_points_on_circle(
         }
     };
 
-    auto plot_x_equals_0 = [&](int64_t y, int64_t c) {
+    auto const plot_x_equals_0 = [&](int64_t y, int64_t c) -> void {
         if (!needs_clipping) {
             points.push_back({cy + y, cx, c});
             points.push_back({cy - y, cx, c});
@@ -210,7 +210,7 @@ auto get_points_on_circle(
         }
     };
 
-    auto plot_x_equals_y = [&](int64_t x, int64_t c) {
+    auto const plot_x_equals_y = [&](int64_t x, int64_t c) -> void {
         if (!needs_clipping) {
             points.push_back({cy + x, cx + x, c});
             points.push_back({cy + x, cx - x, c});
@@ -228,7 +228,7 @@ auto get_points_on_circle(
         }
     };
 
-    auto plot_center = [&](int64_t c) {
+    auto const plot_center = [&](int64_t c) -> void {
         if (!needs_clipping) {
             points.push_back({cy, cx, c});
         } else {
@@ -301,10 +301,10 @@ auto make_gaussian(
 
     for (int64_t i = 0; i < 2 * k_y + 1; i++) {
         for (int64_t j = 0; j < 2 * k_x + 1; j++) {
-            float x     = (j - k_x);
-            float y     = (i - k_y);
-            float x_rot = x * std::cos(theta) - y * std::sin(theta);
-            float y_rot = x * std::sin(theta) + y * std::cos(theta);
+            float const x     = (j - k_x);
+            float const y     = (i - k_y);
+            float const x_rot = x * std::cos(theta) - y * std::sin(theta);
+            float const y_rot = x * std::sin(theta) + y * std::cos(theta);
 
             kernel[i, j, 0] =
                 (1.0 / (2.0 * pi * sigma_x * sigma_y)) *
@@ -373,7 +373,7 @@ auto canny_non_maximum_suppression(const Array<float, 3> &grad_magnitude, const 
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }
 
-    float pi = std::numbers::pi;
+    float const pi = std::numbers::pi;
 
     auto out = Array<float, 3>(grad_magnitude.extents(0) - 2, grad_magnitude.extents(1) - 2, grad_magnitude.extents(2));
 
@@ -393,9 +393,9 @@ auto canny_non_maximum_suppression(const Array<float, 3> &grad_magnitude, const 
     for (int64_t i = 1; i < grad_magnitude.extents(0) - 1; i++) {
         for (int64_t j = 1; j < grad_magnitude.extents(1) - 1; j++) {
             for (int64_t k = 0; k < grad_magnitude.extents(2); k++) {
-                float angle = grad_direction[i, j, k];
-                s_idx       = std::floor(angle / (pi / 4));
-                s_idx       = std::clamp(s_idx, static_cast<int64_t>(0), static_cast<int64_t>(7));
+                float const angle = grad_direction[i, j, k];
+                s_idx             = std::floor(angle / (pi / 4));
+                s_idx             = std::clamp(s_idx, static_cast<int64_t>(0), static_cast<int64_t>(7));
 
                 if (s_idx % 2 == 0) {
                     alpha = std::tan(angle - sl[s_idx]);
@@ -497,7 +497,7 @@ template <typename A> auto normalize_to_range(A &raster_data, float min, float m
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }
 
-    auto it = raster_data.cbegin();
+    auto const it = raster_data.cbegin();
 
     float raster_data_min = *it;
     float raster_data_max = *it;
@@ -516,8 +516,8 @@ template <typename A> auto normalize_to_range(A &raster_data, float min, float m
 
 auto canny(const Array<float, 3> &input, const float &threshold_low, const float &threshold_high) -> Array<float, 3> {
 
-    Array<float, 3> input_grad_x = cross_correlation(input, make_sobel_3x3_x());
-    Array<float, 3> input_grad_y = cross_correlation(input, make_sobel_3x3_y());
+    Array<float, 3> const input_grad_x = cross_correlation(input, make_sobel_3x3_x());
+    Array<float, 3> const input_grad_y = cross_correlation(input, make_sobel_3x3_y());
 
     Array<float, 3> input_grad_magnitude;
     Array<float, 3> input_grad_direction;
@@ -554,18 +554,18 @@ auto hough_transform_line(
 
     std::fill_n(accumulator.p_elements(), accumulator.size(), static_cast<decltype(accumulator)::Element>(0.0));
 
-    double theta_step = (theta_f - theta_i) / (accumulator.extents(1));
-    double rho_step   = (rho_f - rho_i) / (accumulator.extents(0));
+    double const theta_step = (theta_f - theta_i) / (accumulator.extents(1));
+    double const rho_step   = (rho_f - rho_i) / (accumulator.extents(0));
 
     for (int64_t y = 0; y < in.extents(0); y++) {
         for (int64_t x = 0; x < in.extents(1); x++) {
             for (int64_t c = 0; c < in.extents(2); c++) {
                 if (in[y, x, c] != 0) {
                     for (int64_t theta_idx = 0; theta_idx < theta_bin_count; theta_idx++) {
-                        float theta = theta_i + theta_idx * theta_step;
-                        float rho   = x * std::cos(theta) + y * std::sin(theta);
+                        float const theta = theta_i + theta_idx * theta_step;
+                        float const rho   = x * std::cos(theta) + y * std::sin(theta);
 
-                        int64_t rho_idx = std::floor(((rho - rho_i) / (rho_f - rho_i)) * (rho_bin_count - 1));
+                        int64_t const rho_idx = std::floor(((rho - rho_i) / (rho_f - rho_i)) * (rho_bin_count - 1));
 
                         if (rho_idx >= 0 && rho_idx <= accumulator.extents(0) - 1) {
                             accumulator[rho_idx, theta_idx, c] += 1;
@@ -600,9 +600,9 @@ auto hough_transform_circle(
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }
 
-    double r_step  = (r_f - r_i) / (accumulator.extents(0));
-    double cy_step = (cy_f - cy_i) / (accumulator.extents(1));
-    double cx_step = (cx_f - cx_i) / (accumulator.extents(2));
+    double const r_step  = (r_f - r_i) / (accumulator.extents(0));
+    double const cy_step = (cy_f - cy_i) / (accumulator.extents(1));
+    double const cx_step = (cx_f - cx_i) / (accumulator.extents(2));
 
     std::fill_n(accumulator.p_elements(), accumulator.size(), static_cast<decltype(accumulator)::Element>(0.0));
 
@@ -611,14 +611,14 @@ auto hough_transform_circle(
             for (int64_t c = 0; c < in.extents(2); c++) {
                 if (in[y, x, c] != 0) {
                     for (int64_t r_idx = 0; r_idx < r_bin_count; r_idx++) {
-                        float r  = r_i + r_idx * r_step;
-                        float cx = x;
-                        float cy = y;
+                        float const r  = r_i + r_idx * r_step;
+                        float const cx = x;
+                        float const cy = y;
 
-                        int64_t cx_idx = std::floor(((cx - cx_i) / (cx_f - cx_i)) * (cx_bin_count - 1));
-                        int64_t cy_idx = std::floor(((cy - cy_i) / (cy_f - cy_i)) * (cy_bin_count - 1));
+                        int64_t const cx_idx = std::floor(((cx - cx_i) / (cx_f - cx_i)) * (cx_bin_count - 1));
+                        int64_t const cy_idx = std::floor(((cy - cy_i) / (cy_f - cy_i)) * (cy_bin_count - 1));
 
-                        auto accumulator_view = make_slice_view<3, {1, 2, 3}>(accumulator, {r_idx, 0, 0, 0});
+                        auto const accumulator_view = make_slice_view<3, {1, 2, 3}>(accumulator, {r_idx, 0, 0, 0});
                     }
                 }
             }
@@ -645,7 +645,7 @@ auto compute_sequence_of_mean_intensities_on_homocentric_circles(
         float intensity_sum = 0.0;
         get_points_on_circle(image.extents(), cx, cy, r, points_at_r);
 
-        for (auto &point : points_at_r) {
+        for (auto const &point : points_at_r) {
             intensity_sum += image[point];
         }
         mean_intensity_per_r[r - r_min] = intensity_sum / (points_at_r.size() * image.extents(2));
@@ -677,7 +677,7 @@ auto locate_circle_center(
 
             float mean_intensity_per_r_sum = 0.0;
 
-            for (auto &mean_intensity : mean_intensity_per_r) {
+            for (auto const &mean_intensity : mean_intensity_per_r) {
                 mean_intensity_per_r_sum += mean_intensity;
             }
 
@@ -715,13 +715,13 @@ auto locate_circle_center(
 
     if (entropy_scores_min_x > 0 && entropy_scores_min_x < entropy_scores.extents(1) && entropy_scores_min_y > 0 &&
         entropy_scores_min_y < entropy_scores.extents(0)) {
-        float weight_center = 1.0 - entropy_scores[entropy_scores_min_y + 0, entropy_scores_min_x + 0, 0];
-        float weight_up     = 1.0 - entropy_scores[entropy_scores_min_y + 1, entropy_scores_min_x + 0, 0];
-        float weight_down   = 1.0 - entropy_scores[entropy_scores_min_y - 1, entropy_scores_min_x + 0, 0];
-        float weight_right  = 1.0 - entropy_scores[entropy_scores_min_y + 0, entropy_scores_min_x + 1, 0];
-        float weight_left   = 1.0 - entropy_scores[entropy_scores_min_y + 0, entropy_scores_min_x - 1, 0];
+        float const weight_center = 1.0 - entropy_scores[entropy_scores_min_y + 0, entropy_scores_min_x + 0, 0];
+        float const weight_up     = 1.0 - entropy_scores[entropy_scores_min_y + 1, entropy_scores_min_x + 0, 0];
+        float const weight_down   = 1.0 - entropy_scores[entropy_scores_min_y - 1, entropy_scores_min_x + 0, 0];
+        float const weight_right  = 1.0 - entropy_scores[entropy_scores_min_y + 0, entropy_scores_min_x + 1, 0];
+        float const weight_left   = 1.0 - entropy_scores[entropy_scores_min_y + 0, entropy_scores_min_x - 1, 0];
 
-        float weight_sum = weight_center + weight_up + weight_down + weight_right + weight_left;
+        float const weight_sum = weight_center + weight_up + weight_down + weight_right + weight_left;
 
         location = std::array<float, 3>{
             (center[0] * weight_center + up[0] * weight_up + down[0] * weight_down + right[0] * weight_right +
@@ -739,7 +739,7 @@ auto locate_circle_center(
     location[0] = std::clamp(location[0], 0.0f, static_cast<float>(center[0]));
     location[1] = std::clamp(location[1], 0.0f, static_cast<float>(center[1]));
 
-    auto mean_intensity_per_r_at_location =
+    auto const mean_intensity_per_r_at_location =
         compute_sequence_of_mean_intensities_on_homocentric_circles(image, location[1], location[0], r_min, r_max);
 
     return std::make_tuple(entropy_scores, location);

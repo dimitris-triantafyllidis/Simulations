@@ -59,9 +59,9 @@ template <typename A>
 auto integrate_nc_c_2p_romberg(const A &samples, double h) -> typename A::Element {
     typename A::Element I[64] = {0};
 
-    int64_t n             = samples.extents(0);
-    int64_t stride        = 1;
-    int64_t n_panels_log2 = std::countr_zero(uint64_t(n - 1));
+    int64_t       n             = samples.extents(0);
+    int64_t       stride        = 1;
+    int64_t const n_panels_log2 = std::countr_zero(uint64_t(n - 1));
 
     for (int64_t i = 0; i <= n_panels_log2; i++) {
         I[i]    = integrate_nc_c_2p(samples, h, stride);
@@ -97,15 +97,15 @@ auto integrate_nc_c_2p_romberg_2d(const A &samples, double hx, double hy) -> typ
 
 // Declarations
 
-uint8_t  reverse_bit_order(uint8_t x);
-uint16_t reverse_bit_order(uint16_t x);
-uint32_t reverse_bit_order(uint32_t x);
-uint64_t reverse_bit_order(uint64_t x);
+auto reverse_bit_order(uint8_t x) -> uint8_t;
+auto reverse_bit_order(uint16_t x) -> uint16_t;
+auto reverse_bit_order(uint32_t x) -> uint32_t;
+auto reverse_bit_order(uint64_t x) -> uint64_t;
 
-int8_t  reverse_bit_order(int8_t x);
-int16_t reverse_bit_order(int16_t x);
-int32_t reverse_bit_order(int32_t x);
-int64_t reverse_bit_order(int64_t x);
+auto reverse_bit_order(int8_t x) -> int8_t;
+auto reverse_bit_order(int16_t x) -> int16_t;
+auto reverse_bit_order(int32_t x) -> int32_t;
+auto reverse_bit_order(int64_t x) -> int64_t;
 
 // Definitions
 
@@ -126,47 +126,50 @@ uint8_t reverse_bit_order_lut[256] = {
     0xEF, 0x1F, 0x9F, 0x5F, 0xDF, 0x3F, 0xBF, 0x7F, 0xFF
 };
 
-uint8_t reverse_bit_order(uint8_t x) {
+auto reverse_bit_order(uint8_t x) -> uint8_t {
     return reverse_bit_order_lut[x];
 }
 
-uint16_t reverse_bit_order(uint16_t x) {
-    x = (uint16_t(reverse_bit_order_lut[x & 0xFF]) << 8) | (uint16_t(reverse_bit_order_lut[(x >> 8) & 0xFF]));
+auto reverse_bit_order(uint16_t x) -> uint16_t {
+    x = (static_cast<uint16_t>(reverse_bit_order_lut[x & 0xFFULL]) << 8ULL) |
+        (static_cast<uint16_t>(reverse_bit_order_lut[(x >> 8ULL) & 0xFFULL]));
 
     return x;
 }
 
-uint32_t reverse_bit_order(uint32_t x) {
-    x = (uint32_t(reverse_bit_order_lut[x & 0xFF]) << 24) | (uint32_t(reverse_bit_order_lut[(x >> 8) & 0xFF]) << 16) |
-        (uint32_t(reverse_bit_order_lut[(x >> 16) & 0xFF]) << 8) |
-        (uint32_t(reverse_bit_order_lut[(x >> 24) & 0xFF]) << 0);
+auto reverse_bit_order(uint32_t x) -> uint32_t {
+    x = (static_cast<uint32_t>(reverse_bit_order_lut[x & 0xFFULL]) << 24ULL) |
+        (static_cast<uint32_t>(reverse_bit_order_lut[(x >> 8ULL) & 0xFFULL]) << 16ULL) |
+        (static_cast<uint32_t>(reverse_bit_order_lut[(x >> 16ULL) & 0xFFULL]) << 8ULL) |
+        (static_cast<uint32_t>(reverse_bit_order_lut[(x >> 24ULL) & 0xFFULL]) << 0ULL);
 
     return x;
 }
 
-uint64_t reverse_bit_order(uint64_t x) {
-    x = (uint64_t(reverse_bit_order_lut[x & 0xFF]) << 56) | (uint64_t(reverse_bit_order_lut[(x >> 8) & 0xFF]) << 48) |
-        (uint64_t(reverse_bit_order_lut[(x >> 16) & 0xFF]) << 40) |
-        (uint64_t(reverse_bit_order_lut[(x >> 24) & 0xFF]) << 32) |
-        (uint64_t(reverse_bit_order_lut[(x >> 32) & 0xFF]) << 24) |
-        (uint64_t(reverse_bit_order_lut[(x >> 40) & 0xFF]) << 16) |
-        (uint64_t(reverse_bit_order_lut[(x >> 48) & 0xFF]) << 8) |
-        (uint64_t(reverse_bit_order_lut[(x >> 56) & 0xFF]) << 0);
+auto reverse_bit_order(uint64_t x) -> uint64_t {
+    x = (static_cast<uint64_t>(reverse_bit_order_lut[x & 0xFFULL]) << 56ULL) |
+        (static_cast<uint64_t>(reverse_bit_order_lut[(x >> 8ULL) & 0xFFULL]) << 48ULL) |
+        (static_cast<uint64_t>(reverse_bit_order_lut[(x >> 16ULL) & 0xFFULL]) << 40ULL) |
+        (static_cast<uint64_t>(reverse_bit_order_lut[(x >> 24ULL) & 0xFFULL]) << 32ULL) |
+        (static_cast<uint64_t>(reverse_bit_order_lut[(x >> 32ULL) & 0xFFULL]) << 24ULL) |
+        (static_cast<uint64_t>(reverse_bit_order_lut[(x >> 40ULL) & 0xFFULL]) << 16ULL) |
+        (static_cast<uint64_t>(reverse_bit_order_lut[(x >> 48ULL) & 0xFFULL]) << 8ULL) |
+        (static_cast<uint64_t>(reverse_bit_order_lut[(x >> 56ULL) & 0xFFULL]) << 0ULL);
 
     return x;
 }
 
-int8_t reverse_bit_order(int8_t x) {
-    return reverse_bit_order(uint8_t(x));
+auto reverse_bit_order(int8_t x) -> int8_t {
+    return reverse_bit_order(static_cast<uint8_t>(x));
 }
-int16_t reverse_bit_order(int16_t x) {
-    return reverse_bit_order(uint16_t(x));
+auto reverse_bit_order(int16_t x) -> int16_t {
+    return reverse_bit_order(static_cast<uint16_t>(x));
 }
-int32_t reverse_bit_order(int32_t x) {
-    return reverse_bit_order(uint32_t(x));
+auto reverse_bit_order(int32_t x) -> int32_t {
+    return reverse_bit_order(static_cast<uint32_t>(x));
 }
-int64_t reverse_bit_order(int64_t x) {
-    return reverse_bit_order(uint64_t(x));
+auto reverse_bit_order(int64_t x) -> int64_t {
+    return reverse_bit_order(static_cast<uint64_t>(x));
 }
 
 //******************************************************************************
@@ -179,13 +182,15 @@ const std::complex<double> w(uint32_t k, uint32_t n) {
     return {std::cos(-2.0 * pi * k / n), std::sin(-2.0 * pi * k / n)};
 }
 
-const std::complex<double> w_lut[32] = {w(1, 1 << 0),  w(1, 1 << 1),  w(1, 1 << 2),  w(1, 1 << 3),  w(1, 1 << 4),
-                                        w(1, 1 << 5),  w(1, 1 << 6),  w(1, 1 << 7),  w(1, 1 << 8),  w(1, 1 << 9),
-                                        w(1, 1 << 10), w(1, 1 << 11), w(1, 1 << 12), w(1, 1 << 13), w(1, 1 << 14),
-                                        w(1, 1 << 15), w(1, 1 << 16), w(1, 1 << 17), w(1, 1 << 18), w(1, 1 << 19),
-                                        w(1, 1 << 20), w(1, 1 << 21), w(1, 1 << 22), w(1, 1 << 23), w(1, 1 << 24),
-                                        w(1, 1 << 25), w(1, 1 << 26), w(1, 1 << 27), w(1, 1 << 28), w(1, 1 << 29),
-                                        w(1, 1 << 30), w(1, 1 << 31)};
+const std::complex<double> w_lut[32] = {
+    w(1, 1ULL << 0ULL),  w(1, 1ULL << 1ULL),  w(1, 1ULL << 2ULL),  w(1, 1ULL << 3ULL),  w(1, 1ULL << 4ULL),
+    w(1, 1ULL << 5ULL),  w(1, 1ULL << 6ULL),  w(1, 1ULL << 7ULL),  w(1, 1ULL << 8ULL),  w(1, 1ULL << 9ULL),
+    w(1, 1ULL << 10ULL), w(1, 1ULL << 11ULL), w(1, 1ULL << 12ULL), w(1, 1ULL << 13ULL), w(1, 1ULL << 14ULL),
+    w(1, 1ULL << 15ULL), w(1, 1ULL << 16ULL), w(1, 1ULL << 17ULL), w(1, 1ULL << 18ULL), w(1, 1ULL << 19ULL),
+    w(1, 1ULL << 20ULL), w(1, 1ULL << 21ULL), w(1, 1ULL << 22ULL), w(1, 1ULL << 23ULL), w(1, 1ULL << 24ULL),
+    w(1, 1ULL << 25ULL), w(1, 1ULL << 26ULL), w(1, 1ULL << 27ULL), w(1, 1ULL << 28ULL), w(1, 1ULL << 29ULL),
+    w(1, 1ULL << 30ULL), w(1, 1ULL << 31ULL)
+};
 
 template <typename A>
     requires(
@@ -193,7 +198,7 @@ template <typename A>
         (ScalarComplexFloatingPointNumType<typename A::Element>)
     )
 void butterfly_radix_2(A &data, int64_t index, int64_t stride, const std::complex<double> &w) {
-    auto temp            = data[index] + w * data[index + stride];
+    auto const temp      = data[index] + w * data[index + stride];
     data[index + stride] = data[index] - w * data[index + stride];
     data[index]          = temp;
 }
@@ -234,10 +239,10 @@ template <typename A>
         (ScalarComplexFloatingPointNumType<typename A::Element>)
     )
 void butterflies(A &data, int64_t index, int64_t log2_n, int64_t li, int64_t lf) {
-    int64_t n = 1 << log2_n;
+    int64_t const n = 1 << log2_n;
 
     for (int64_t i = li; i <= lf; i++) {
-        int64_t              stride = 1 << (i - 1);
+        int64_t const        stride = 1 << (i - 1);
         std::complex<double> w      = {1.0, 0.0};
         for (int64_t k = 0; k < stride; k++) {
             for (int64_t j = 0; j < n; j += 2 * stride)
@@ -252,13 +257,13 @@ void butterflies(A &data, int64_t index, int64_t log2_n, int64_t li, int64_t lf)
 
 void sno(uint32_t &o, uint32_t &l, bool &c) {
     if (c) {
-        o &= ~(1 << (l - 1));
-        if ((o & (1 << l)) == 0)
+        o &= ~(1UL << (l - 1));
+        if ((o & (1UL << l)) == 0)
             c = false;
         l += 1;
     } else {
-        o |= (1 << (l - 1));
-        if (o & 1)
+        o |= (1UL << (l - 1));
+        if (o & 1UL)
             c = true;
         l = 1;
     }
@@ -270,7 +275,7 @@ template <typename A>
         (ScalarComplexFloatingPointNumType<typename A::Element>)
     )
 void dft(A &data, uint32_t log2_n, bool inverse) {
-    int64_t n = 1 << log2_n;
+    int64_t const n = 1 << log2_n;
 
     if (inverse) {
         for (int64_t i = 0; i < n; i++) {
@@ -279,10 +284,10 @@ void dft(A &data, uint32_t log2_n, bool inverse) {
         }
     }
 
-    int32_t brs = 128;
+    int32_t const brs = 128;
     for (int32_t k = 0; k < brs; k++)
         for (int32_t i = k; i < n; i += brs) {
-            int32_t j = reverse_bit_order(i << (32 - log2_n));
+            int32_t const j = reverse_bit_order(i << (32 - log2_n));
             if (i < j) {
                 std::swap(data[i], data[j]);
             }
@@ -292,13 +297,13 @@ void dft(A &data, uint32_t log2_n, bool inverse) {
     uint32_t l = 1;
     uint32_t o = 0;
 
-    uint32_t li = 10;
+    uint32_t const li = 10;
 
-    uint32_t osfb  = 2;
-    uint32_t osfli = 1 << (li - 1);
-    uint32_t osf   = osfb * osfli;
+    uint32_t const osfb  = 2;
+    uint32_t const osfli = 1ULL << (li - 1);
+    uint32_t const osf   = osfb * osfli;
 
-    uint32_t imax = n / (1 << (li - 1)) - 1;
+    uint32_t const imax = n / (1ULL << (li - 1)) - 1;
 
     if (log2_n < li)
         butterflies(data, 0, log2_n, 1, log2_n);
@@ -307,9 +312,9 @@ void dft(A &data, uint32_t log2_n, bool inverse) {
             if (l == 1) {
                 butterflies(data, osf * o, li, 1, li);
             } else {
-                uint32_t bblog2_n = l + li - 1;
-                uint32_t bbli     = l + li - 1;
-                uint32_t bblf     = l + li - 1;
+                uint32_t const bblog2_n = l + li - 1;
+                uint32_t const bbli     = l + li - 1;
+                uint32_t const bblf     = l + li - 1;
                 butterflies(data, osf * o, bblog2_n, bbli, bblf);
             }
             sno(o, l, c);
@@ -333,10 +338,10 @@ void dft_2d(Array<std::complex<double>, 2> &data, bool inverse) {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }
 
-    int64_t log2_n_0 = std::countr_zero(uint64_t(data.extents(0)));
-    int64_t log2_n_1 = std::countr_zero(uint64_t(data.extents(1)));
-    int64_t n_0      = data.extents(0);
-    int64_t n_1      = data.extents(1);
+    int64_t       log2_n_0 = std::countr_zero(uint64_t(data.extents(0)));
+    int64_t       log2_n_1 = std::countr_zero(uint64_t(data.extents(1)));
+    int64_t const n_0      = data.extents(0);
+    int64_t const n_1      = data.extents(1);
 
     SingleProducerAsyncTaskQueuePool thread_pool(8);
 
@@ -353,7 +358,7 @@ void dft_2d(Array<std::complex<double>, 2> &data, bool inverse) {
     wait_all(futures);
     futures.clear();
 
-    data = transposed(data, std::min({int64_t(16), n_0, n_1}));
+    data = transposed(data, std::min({static_cast<int64_t>(16), n_0, n_1}));
 
     for (int64_t i = 0; i < n_1; i++) {
         futures.push_back(thread_pool.enqueue_task([&, i]() {
@@ -364,7 +369,7 @@ void dft_2d(Array<std::complex<double>, 2> &data, bool inverse) {
 
     wait_all(futures);
 
-    data = transposed(data, std::min({int64_t(16), n_0, n_1}));
+    data = transposed(data, std::min({static_cast<int64_t>(16), n_0, n_1}));
 }
 
 //******************************************************************************
